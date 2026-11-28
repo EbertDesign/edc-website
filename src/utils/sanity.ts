@@ -72,6 +72,16 @@ export const SERVICE_SLUGS_QUERY = defineQuery(/* groq */ `
   *[_type == "service" && defined(slug.current)]{ "slug": slug.current }
 `);
 
+/** A deliverable as a service or case page lists it. */
+const deliverableFields = /* groq */ `
+  _id, title, "slug": slug.current, subtitle, description, image { ${imageFields} }
+`;
+
+/** A service as it appears in a list row. */
+const serviceRowFields = /* groq */ `
+  _id, title, "slug": slug.current, label
+`;
+
 export const SERVICE_DETAIL_QUERY = defineQuery(/* groq */ `
   *[_type == "service" && slug.current == $slug][0]{
     _id,
@@ -81,9 +91,24 @@ export const SERVICE_DETAIL_QUERY = defineQuery(/* groq */ `
     description,
     label,
     image { ${imageFields} },
-    deliverables[]->{ _id, title, "slug": slug.current, subtitle, description, image { ${imageFields} } },
+    symptoms,
+    outcomes[]{ _key, title, text },
+    deliverables[]->{ ${deliverableFields} },
+    phases[]{ _key, title, text },
+    timeline,
+    involvement,
+    idealFit,
+    testimonial { quote, name, role },
+    faqs[]{ _key, question, answer },
+    "featuredCases": featuredCases[]->[defined(slug.current)]{ ${caseCardFields} },
     "cases": *[_type == "caseStudy" && defined(slug.current) && service._ref == ^._id]
-      | order(publishedAt desc){ ${caseCardFields} }
+      | order(publishedAt desc){ ${caseCardFields} },
+    "next": coalesce(
+      *[_type == "service" && defined(slug.current) && sortOrder > ^.sortOrder]
+        | order(sortOrder asc)[0]{ ${serviceRowFields} },
+      *[_type == "service" && defined(slug.current) && _id != ^._id]
+        | order(sortOrder asc)[0]{ ${serviceRowFields} }
+    )
   }
 `);
 

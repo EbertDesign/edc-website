@@ -1,0 +1,134 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+
+type Item = {
+  title?: string | null;
+  text?: string | null;
+};
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The entries, in order. One without a title is skipped. */
+  items?: (Item | string)[] | null;
+  /**
+   * How the entries are arranged.
+   *
+   * - `lines` — one statement per line, ruled (default)
+   * - `columns` — side by side from 62rem up
+   * - `rows` — stacked, the title beside its text from 62rem up
+   */
+  variant?: "lines" | "columns" | "rows";
+  /** Numbers each entry, "01" onward. */
+  numbered?: boolean;
+};
+
+const {
+  render = true,
+  items,
+  variant = "lines",
+  numbered = false,
+} = Astro.props;
+
+const entries = (items ?? [])
+  .map((item) => (typeof item === "string" ? { title: item } : item))
+  .filter((item): item is Item => !!item?.title);
+
+const Tag = numbered ? "ol" : "ul";
+---
+
+{
+  render && entries.length > 0 && (
+    <Tag
+      role="list"
+      class:list={["service-list_wrap", variant]}
+      style={`--_count: ${entries.length}`}
+    >
+      {entries.map((item, index) => (
+        <li class="service-list_item">
+          <Paragraph
+            render={numbered}
+            tag="span"
+            variant="label"
+            class="service-list_number"
+            aria-hidden="true"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </Paragraph>
+          {variant === "lines" ? (
+            <Paragraph variant="lead" class="service-list_title">
+              {item.title}
+            </Paragraph>
+          ) : (
+            <Heading tag="h3" variant="h4" class="service-list_title">
+              {item.title}
+            </Heading>
+          )}
+          <Paragraph variant="body" class="service-list_text">
+            {item.text}
+          </Paragraph>
+        </li>
+      ))}
+    </Tag>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* 62rem, to turn with `ContentServiceRow`, which these lists sit in. */
+    .service-list_wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: var(--border-width) solid var(--rule);
+
+      &.columns {
+        @media (width >= 62rem) {
+          grid-template-columns: repeat(var(--_count), minmax(0, 1fr));
+          column-gap: 2.5rem;
+        }
+      }
+    }
+
+    .service-list_item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding-block: var(--space-5);
+      border-bottom: var(--border-width) solid var(--rule);
+
+      .service-list_wrap.columns & {
+        @media (width >= 62rem) {
+          border-bottom: 0;
+        }
+      }
+
+      .service-list_wrap.rows & {
+        @media (width >= 62rem) {
+          display: grid;
+          grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.5fr);
+          column-gap: 2.5rem;
+          align-items: baseline;
+        }
+      }
+    }
+
+    .service-list_number {
+      color: var(--ink-muted);
+    }
+
+    .service-list_title {
+      margin-block: 0;
+    }
+
+    .service-list_text {
+      max-width: 60ch;
+      margin-block: 0;
+      color: var(--ink-muted);
+    }
+  }
+</style>

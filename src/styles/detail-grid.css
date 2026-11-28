@@ -17,6 +17,7 @@
   .hero-cell-title {
     grid-area: 1 / 2 / 2 / 9;
     align-self: center;
+    font-size: 8vw;
   }
 
   /* Summary: a small label on the left, the lead and body on the right. */

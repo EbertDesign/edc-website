@@ -30,9 +30,11 @@ type Props = {
     description?: string | null;
     image?: ComponentProps<typeof SanityImg>["image"];
   };
+  /** Shows the deliverable's short line beside its name. */
+  showSubtitle?: boolean;
 };
 
-const { render = true, deliverable: d } = Astro.props;
+const { render = true, deliverable: d, showSubtitle = false } = Astro.props;
 
 /* Both a case and a service can list the same deliverable, and a case page
    shows one list — so the document id alone is unique per page. */
@@ -43,11 +45,14 @@ const modalId = `deliverable-${d._id ?? d.slug}`;
   render && d.title && (
     <div role="listitem" class="deliverable-container">
       <a
-        class="deliverables-list-container"
+        class:list={["deliverables-list-container", showSubtitle && "deliverable_row"]}
         href={d.slug ? `/deliverables/${d.slug}` : undefined}
         data-modal-open={modalId}
       >
         <p class="text-xl">{d.title}</p>
+        {showSubtitle && d.subtitle && (
+          <p class="deliverable_subtitle">{d.subtitle}</p>
+        )}
       </a>
 
       <Modal
@@ -77,6 +82,28 @@ const modalId = `deliverable-${d._id ?? d.slug}`;
 
 <style is:global>
   @layer components {
+    /* The name with its short line: stacked, then side by side from 62rem
+       up, where the detail pages' grid opens out. */
+    .deliverable_row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      @media (width >= 62rem) {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2.5rem;
+      }
+    }
+
+    .deliverable_subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      @media (width >= 62rem) {
+        text-align: end;
+      }
+    }
+
     /* The export's `.popup` split: image on one half, copy on the other,
        both full height. It stacks below the large breakpoint, where a
        half-width image would be unreadable. */

@@ -1,0 +1,66 @@
+---
+import Paragraph from "@/components/Typography/Paragraph.astro";
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** What was said. Quotation marks are added, so leave them out. */
+  quote?: string | null;
+  /** Who said it. */
+  name?: string | null;
+  /** Their title and organisation. */
+  role?: string | null;
+};
+
+const { render = true, quote, name, role } = Astro.props;
+
+const text = quote?.trim().replace(/^["“”]+|["“”]+$/g, "");
+---
+
+{
+  render && text && (
+    <figure class="quote_wrap">
+      <blockquote class="quote_text">
+        <Paragraph variant="h2">&ldquo;{text}&rdquo;</Paragraph>
+      </blockquote>
+      {(name || role) && (
+        <figcaption class="quote_source">
+          <Paragraph variant="label">{name}</Paragraph>
+          <Paragraph variant="small" class="quote_role">
+            {role}
+          </Paragraph>
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .quote_wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      margin: 0;
+    }
+
+    .quote_text {
+      max-width: 36ch;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .quote_source {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      margin: 0;
+      text-align: start;
+    }
+
+    .quote_role {
+      color: var(--ink-muted);
+    }
+  }
+</style>

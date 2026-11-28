@@ -79,31 +79,22 @@ const arrow = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/200
             <canvas class="hero-art_canvas" aria-hidden="true" />
           </div>
           <div class="_12-column-grid">
-            <h1 class="home-hero-text hero-cell-title hero-intro_lead"> See the Forest. Tend to the Trees. </h1>
+            <h1 class="home-hero-text hero-cell-title hero-intro_lead"> We see the forest and tend to the trees. </h1>
           </div>
         </div>
         <div class="hero-home_bottom">
           <div class="_12-column-grid home-hero-bottom-grid">
             <div class="hero-usp-container hero-cell-a hero-intro_item">
-              <p class="text-medium">Nonprofits</p>
-              <p class="light-grey-text">
-                Ignite your nonprofit's impact with a powerful brand identity
-                that captivates hearts and minds.
-              </p>
+              <p class="text-medium">Strategy</p>
+              <p class="light-grey-text">We step back with you to see the whole forest. You leave with a clear plan your team can follow.</p>
             </div>
             <div class="hero-usp-container hero-cell-b hero-intro_item">
-              <p class="text-medium">B Corps</p>
-              <p class="light-grey-text">
-                Amplify your B Corp's social and environmental impact through
-                strategic branding
-              </p>
+              <p class="text-medium">Digital</p>
+              <p class="light-grey-text">Then we tend to the trees so every piece looks good and means something.</p>
             </div>
             <div class="hero-usp-container hero-cell-c hero-intro_item">
-              <p class="text-medium">Purpose-Driven Brands</p>
-              <p class="light-grey-text">
-                Unleash the power of your purpose-driven business with a brand
-                that speaks volumes.
-              </p>
+              <p class="text-medium">Design</p>
+              <p class="light-grey-text">We build&#160; digital tools that put your brand to work. Your brand keeps growing long after we leave.</p>
             </div>
             <a
               href="#Welcome"
@@ -311,9 +302,14 @@ const arrow = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/200
       --hero-intro-duration: 350ms;
     }
 
-    /* The export's `#w-node-…` grid placements, as classes. */
+    /* The export's `#w-node-…` grid placements, as classes.
+
+       The title is the one departure: the export ended it at line 12, which
+       left the headline about 8px short of fitting on three lines and wrapped
+       it to four. It runs to the grid's right edge instead, keeping its left
+       edge on column 2 with the columns below. */
     .hero-cell-title {
-      grid-area: 1 / 2 / 2 / 12;
+      grid-area: 1 / 2 / 2 / 13;
     }
     .hero-cell-a {
       grid-area: 1 / 2 / 2 / 5;

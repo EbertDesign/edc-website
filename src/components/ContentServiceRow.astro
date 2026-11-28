@@ -1,0 +1,81 @@
+---
+import Eyebrow from "@/components/Typography/Eyebrow.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import { slotContent } from "@/utils/slots.ts";
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The small label above the heading, naming the section. */
+  label?: string;
+  /** The statement in the left column. */
+  heading?: string;
+};
+
+const { render = true, label, heading } = Astro.props;
+
+const content = await slotContent(Astro.slots);
+---
+
+{
+  render && content && (
+    <div class="service-row_wrap">
+      <div class="service-row_intro">
+        <Eyebrow tag={heading ? "p" : "h2"} class="no-margin-bottom">
+          {label}
+        </Eyebrow>
+        <Heading
+          render={!!heading}
+          tag="h2"
+          variant="h3"
+          class="service-row_heading"
+        >
+          {heading}
+        </Heading>
+      </div>
+      <div class="service-row_body">
+        <Fragment set:html={content} />
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* 62rem rather than one of `Grid`'s breakpoints: it is where the detail
+       pages' twelve-column grid collapses (`styles/detail-grid.css`), and
+       these rows sit between sections laid out on that grid. */
+    .service-row_wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-7) 2.5rem;
+      width: 100%;
+      @media (width >= 62rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+
+    .service-row_intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 62rem) {
+        grid-column: span 3;
+      }
+    }
+
+    .service-row_heading {
+      margin-block: 0;
+    }
+
+    .service-row_body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      min-width: 0;
+      @media (width >= 62rem) {
+        grid-column: 4 / -1;
+      }
+    }
+  }
+</style>

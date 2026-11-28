@@ -1,29 +1,52 @@
 ---
 /**
- * a service, from Sanity. The export's `detail_service.html` with
- * its placeholders bound to the `service` document; deliverables and the
- * related cases come from the same query. The twelve-column placements live in
- * `styles/detail-grid.css`.
+ * a service, from Sanity. The hero, summary and related cases are the
+ * export's `detail_service.html` bound to the `service` document, placed on
+ * the twelve-column grid in `styles/detail-grid.css`. The sections between
+ * them — fit, outcomes, process, proof, questions —
+ * each render only when their fields are filled in, so a service with nothing
+ * but its original fields still reads as it did.
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SectionHeroSubpage from "@/components/SectionHeroSubpage.astro";
 import Section from "@/components/Wrapper/Section.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
-import SanityImg from "@/components/Media/SanityImg.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Accordion from "@/components/Interactive/Accordion.astro";
+import AccordionItem from "@/components/Interactive/AccordionItem.astro";
 import CaseCard from "@/components/Item/CaseCard.astro";
+import ServiceItem from "@/components/Item/ServiceItem.astro";
 import CtaContact from "@/components/ContentCtaContact.astro";
 import DeliverableItem from "@/components/Item/DeliverableItem.astro";
+import ContentServiceRow from "@/components/ContentServiceRow.astro";
+import ContentServiceList from "@/components/ContentServiceList.astro";
+import ContentQuote from "@/components/ContentQuote.astro";
 import { sanityClient, SERVICE_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { withSample } from "@/utils/serviceSample.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, SERVICE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
   const slugs = await sanityClient.fetch(SERVICE_SLUGS_QUERY);
-  return slugs.map(({ slug }) => ({ params: { slug } }));
+  const paths = slugs.map(({ slug }) => ({ params: { slug }, props: { source: slug, sample: false } }));
+  /* Development only: each service again at `<slug>-sample`, with its empty
+     sections filled by placeholder copy. Never built. */
+  const samples = import.meta.env.DEV
+    ? slugs.map(({ slug }) => ({ params: { slug: `${slug}-sample` }, props: { source: slug, sample: true } }))
+    : [];
+  return [...paths, ...samples];
 }
 
-const { slug } = Astro.params;
-const s = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug });
-if (!s) throw new Error(`No document for /${Astro.url.pathname}`);
+const { source, sample } = Astro.props;
+const found = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug: source });
+if (!found) throw new Error(`No document for /${Astro.url.pathname}`);
+const s = sample ? withSample(found) : found;
+
+const cases = s.featuredCases?.length ? s.featuredCases : (s.cases ?? []);
+const facts = [
+  { title: "Timeline", text: s.timeline },
+  { title: "Who's involved", text: s.involvement },
+  { title: "Ideal fit", text: s.idealFit },
+].filter((fact) => fact.text);
 ---
 
 <BaseLayout title={s.title} description={s.description ?? undefined} overlap>
@@ -40,27 +63,57 @@ if (!s) throw new Error(`No document for /${Astro.url.pathname}`);
       </div>
   </Section>
 
+  <!-- Fit: who this is for -->
+  <Section render={!!s.symptoms?.length} paddingTop="none" gap="0">
+    <ContentServiceRow label="Is this for you" heading="You might be here because…">
+      <ContentServiceList items={s.symptoms} />
+    </ContentServiceRow>
+  </Section>
+
+  <!-- Outcomes: what changes -->
+  <Section render={!!s.outcomes?.length} paddingTop="none" gap="0">
+    <ContentServiceRow label="What changes">
+      <ContentServiceList items={s.outcomes} variant="columns" numbered />
+    </ContentServiceRow>
+  </Section>
+
+  <!-- Deliverables -->
   <Section paddingTop="none" gap="0">
       <div class="w-layout-grid _12-column-grid margin-top-80">
         <Eyebrow tag="h2" class="no-margin-bottom cell-list-label">Deliverables</Eyebrow>
         <div class="deliverables-container w-dyn-list cell-list-body">
           <div role="list" class="w-dyn-items">
             {(s.deliverables ?? []).map((d) => (
-              <DeliverableItem deliverable={d} />
+              <DeliverableItem deliverable={d} showSubtitle />
             ))}
           </div>
         </div>
       </div>
   </Section>
 
-  {s.cases && s.cases.length > 0 && (
+  <!-- Process: the phases, then what to expect -->
+  <Section render={!!s.phases?.length || facts.length > 0} paddingTop="none" gap="0">
+    <ContentServiceRow label="How it works">
+      <ContentServiceList items={s.phases} variant="rows" numbered />
+      <ContentServiceList items={facts} variant="columns" />
+    </ContentServiceRow>
+  </Section>
+
+  <!-- Proof: a client's words, then the work -->
+  <Section render={!!s.testimonial?.quote} paddingTop="none" gap="0">
+    <ContentServiceRow label="In their words">
+      <ContentQuote quote={s.testimonial?.quote} name={s.testimonial?.name} role={s.testimonial?.role} />
+    </ContentServiceRow>
+  </Section>
+
+  {cases.length > 0 && (
     <Section paddingTop="none" gap="0">
         <div class="w-layout-grid _12-column-grid">
           <p class="text-4xl fade-in-bottom cell-next-lead">See for yourself</p>
           <Eyebrow tag="h2" class="no-margin-bottom cell-next-label">Related cases</Eyebrow>
           <div class="projects w-dyn-list cell-next-body">
             <div role="list" class="projects-list w-dyn-items">
-              {s.cases.map((c) => (
+              {cases.map((c) => (
                 <CaseCard case={c} />
               ))}
             </div>
@@ -68,6 +121,29 @@ if (!s) throw new Error(`No document for /${Astro.url.pathname}`);
         </div>
   </Section>
   )}
+
+  <!-- Questions -->
+  <Section render={!!s.faqs?.length} paddingTop="none" gap="0">
+    <ContentServiceRow label="Questions">
+      <Accordion>
+        {s.faqs?.map((f) => (
+          <AccordionItem heading={f.question}>
+            <Paragraph>{f.answer}</Paragraph>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </ContentServiceRow>
+  </Section>
+
+  <!-- Next service -->
+  <Section render={!!s.next} paddingTop="none" gap="0">
+    <Eyebrow tag="h2">Next service</Eyebrow>
+    <div class="services-list-container w-dyn-list">
+      <div role="list" class="w-dyn-items">
+        {s.next && <ServiceItem service={s.next} />}
+      </div>
+    </div>
+  </Section>
 
   <CtaContact />
 </BaseLayout>
