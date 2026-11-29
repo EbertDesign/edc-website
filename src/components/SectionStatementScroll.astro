@@ -45,19 +45,9 @@ const photo = ({ name, alt, width = 2000, position }: Photo) => ({
   position,
 });
 
-/* Twelve, four to a word, oldest first: Ebert Tree Service from the 1970s
-   on, then Harold, then Zach growing up, then the River Region United Way. */
+/* Twelve, four to a word, oldest first: Ebert Tree Service, then Harold
+   and Zach growing up, then the River Region United Way and speaking today. */
 const photos = [
-  {
-    name: "ebert-tree-bucket-truck-1970s",
-    alt: "An Ebert Tree Service bucket truck in the 1970s, a climber in the bucket among bare trees",
-    width: 1333,
-  },
-  {
-    name: "ebert-tree-truck-logs-1970s",
-    alt: "The Ebert Tree Service truck parked beside a yard of cut logs and brush, 1970s",
-    position: "62% 50%",
-  },
   {
     name: "ebert-tree-bucket-truck-pines",
     alt: "The bucket truck's boom raised to the top of a stand of pines",
@@ -102,6 +92,15 @@ const photos = [
   {
     name: "rruw-imagination-library-table",
     alt: "Zach and a colleague at a River Region United Way table for the Imagination Library",
+  },
+  {
+    name: "b-corp-speaking",
+    alt: "Zach standing with a microphone, speaking from the floor at a B Corp gathering",
+  },
+  {
+    name: "b-corp-champions-retreat",
+    alt: "Zach in a green suit in front of the B Corp Champions Retreat 2024 backdrop",
+    width: 828,
   },
 ].map(photo);
 
