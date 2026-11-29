@@ -75,6 +75,11 @@ const steps = [
   containerClass="approach_layout"
   {...rest}
 >
+  <div class="approach_header _12-column-grid margin-bottom-64">
+    <p class="approach_heading text-4xl">How a brand<br />takes root.</p>
+    <Eyebrow tag="h2" class="approach_label no-margin-bottom">Approach</Eyebrow>
+  </div>
+
   <div
     class="approach_media"
     data-scroll-theme-to={scrollThemeAfter}
@@ -89,8 +94,6 @@ const steps = [
   </div>
 
   <div class="approach_content">
-    <Eyebrow tag="h2" class="approach_label no-margin-bottom">Approach</Eyebrow>
-
     <ol class="approach_steps">
       {
         steps.map((step, index) => (
@@ -131,6 +134,33 @@ const steps = [
            row gap with it. */
         grid-template-columns: 1fr 1fr;
         column-gap: var(--section-space-small);
+      }
+    }
+
+    /* The section's header, set the way /about sets its own ("Method, with
+       a hint of madness" beside "Process"): the statement across eight of
+       the twelve columns and the label in the last four, at the foot of the
+       row and its outer edge. Stacked, the label leads. It runs across both
+       columns here and scrolls away before the picture pins. */
+    .approach_header {
+      @media (width >= 62rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .approach_heading {
+      @media (width >= 62rem) {
+        grid-column: span 8;
+      }
+    }
+
+    .approach_label {
+      order: -1;
+
+      @media (width >= 62rem) {
+        order: 0;
+        grid-column: span 4;
+        place-self: end;
       }
     }
 
@@ -185,37 +215,12 @@ const steps = [
       }
     }
 
-    /* The label stands off the outer edge of the text, mirroring where it
-       stood off the outer edge of the picture — in a track of its own, so
-       the steps pass beside it rather than through it. */
-    .approach_content {
-      @media (width >= 62rem) {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: var(--site-gutter);
-      }
-    }
-
-    /* Pinned for the length of the sequence: its grid area is the whole
-       height the steps run down, so it is held from the first to the last
-       and released with them. Stacked, the picture already holds the top of
-       the screen, so the label sits above the steps and scrolls with them. */
-    .approach_label {
-      @media (width >= 62rem) {
-        grid-area: 1 / 2;
-        align-self: start;
-        position: sticky;
-        top: var(--space-7);
-      }
-    }
-
     .approach_steps {
       list-style: none;
       margin: 0;
       padding: 0;
 
       @media (width >= 62rem) {
-        grid-area: 1 / 1;
         /* The first step has nothing above it to arrive from and the last
            nothing to give way to, so without this the sequence would open
            with the text flush to the top of the pinned frame and let the
