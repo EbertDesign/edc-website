@@ -22,24 +22,16 @@ import ContentServiceRow from "@/components/ContentServiceRow.astro";
 import ContentServiceList from "@/components/ContentServiceList.astro";
 import ContentQuote from "@/components/ContentQuote.astro";
 import { sanityClient, SERVICE_DETAIL_QUERY } from "@/utils/sanity.ts";
-import { withSample } from "@/utils/serviceSample.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, SERVICE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
   const slugs = await sanityClient.fetch(SERVICE_SLUGS_QUERY);
-  const paths = slugs.map(({ slug }) => ({ params: { slug }, props: { source: slug, sample: false } }));
-  /* Development only: each service again at `<slug>-sample`, with its empty
-     sections filled by placeholder copy. Never built. */
-  const samples = import.meta.env.DEV
-    ? slugs.map(({ slug }) => ({ params: { slug: `${slug}-sample` }, props: { source: slug, sample: true } }))
-    : [];
-  return [...paths, ...samples];
+  return slugs.map(({ slug }) => ({ params: { slug } }));
 }
 
-const { source, sample } = Astro.props;
-const found = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug: source });
-if (!found) throw new Error(`No document for /${Astro.url.pathname}`);
-const s = sample ? withSample(found) : found;
+const { slug } = Astro.params;
+const s = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug });
+if (!s) throw new Error(`No document for /${Astro.url.pathname}`);
 
 const cases = s.featuredCases?.length ? s.featuredCases : (s.cases ?? []);
 const facts = [
