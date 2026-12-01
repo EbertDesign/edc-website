@@ -11,8 +11,8 @@
  */
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/Wrapper/Section.astro";
+import CtaContact from "@/components/ContentCtaContact.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
-import Button from "@/components/Button.astro";
 import CaseCard from "@/components/Item/CaseCard.astro";
 import { sanityClient, CASES_LIST_QUERY } from "@/utils/sanity.ts";
 const cases = await sanityClient.fetch(CASES_LIST_QUERY);
@@ -44,14 +44,7 @@ const cases = await sanityClient.fetch(CASES_LIST_QUERY);
         </div>
   </Section>
 
-  <Section paddingTop="none" containerClass="fade-in-bottom" gap="0">
-        <div class="w-layout-grid _12-column-grid">
-          <div id="w-node-_65b5bba4-9c92-97d4-8cf2-1147ca561a3a-ca561a36" class="center-text">
-            <p class="text-5xl">Let&#x27;s<br />elevate your<br />‍<span class="primary-text">impact.</span> </p>
-            <Button element="link" href="/contact">Get in touch</Button>
-          </div>
-        </div>
-  </Section>
+  <CtaContact />
 </BaseLayout>
 
 <style>
