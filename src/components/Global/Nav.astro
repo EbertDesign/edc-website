@@ -5,7 +5,7 @@
  * `aria-current` derived from the route by `NavLink`. The structure is the
  * imported one — a transparent bar laid over the hero and a two-line
  * hamburger below the large breakpoint — wearing the 2026 brand: grotesk
- * links on `--ground`, stating themselves with `--system`.
+ * links on `--ground`, stating themselves with safety-orange.
  *
  * Replaces Webflow's `w-nav` widget, so nothing here needs jQuery or
  * `webflow.js`. The export's `.navbar`, `.nav-container`, `.nav-menu`,
@@ -25,14 +25,24 @@ interface Props {
    * `paddingTop="navoverlap"` to clear the bar.
    */
   overlap?: boolean;
+  /**
+   * The bar sits over a photograph rather than the page's ground, so the
+   * links rest in black rather than `--ink-muted`.
+   * Only applies where the bar is transparent, at 62rem and up.
+   */
+  onPhoto?: boolean;
 }
 
-const { render = true, overlap = false } = Astro.props;
+const { render = true, overlap = false, onPhoto = false } = Astro.props;
 ---
 
 {
   render && (
-    <header class:list={["nav_wrap", overlap && "overlap"]}>
+    <header class:list={[
+        "nav_wrap",
+        overlap && "overlap",
+        onPhoto && "on-photo",
+      ]}>
       <div class="nav_inner">
         <a class="nav_logo" href="/" aria-label={SITE_NAME}>
           <Logo />
@@ -146,17 +156,16 @@ const { render = true, overlap = false } = Astro.props;
     }
 
     .nav_logo {
-      /* The 2026 lockup is stacked and close to square, so it needs more
-         width than the old horizontal wordmark for "Ebert Design Company"
-         to stay legible. 7.5rem on desktop, 6rem on phones, where the bar
-         height matters more. */
+      /* The lockup is horizontal, about 3.16:1 — symbol left, "Ebert Design"
+         stacked beside it. 9.5rem wide makes it 48px tall on desktop, the
+         height of the bar's controls; 8rem on phones makes it 40px. */
       z-index: 99;
       display: flex;
       align-items: center;
       width: 100%;
-      max-width: 6rem;
+      max-width: 8rem;
       @media (width >= 48rem) {
-        max-width: 7.5rem;
+        max-width: 9.5rem;
       }
       /* The export pins every anchor to `--white` from the `webflow` layer
          (`a { color: var(--white) }`), which inheritance cannot get past —
@@ -268,22 +277,25 @@ const { render = true, overlap = false } = Astro.props;
     .nav_link {
       display: block;
       padding-block: var(--space-3);
-      /* Resting links sit at `--ink-muted` so the current one has somewhere
-         to go in both modes. Keyed to the active colour rather than a hue:
-         in Signal that is signal-green, in Field it is full `--ink`, where
-         neither accent is legal as text. Muted against either ground is
-         6.86:1 and 5.78:1. */
-      color: var(--ink-muted);
+      /* Resting links sit below `--ink-muted` — it mixed 40% towards
+         `--black` — so the current one has somewhere to go. Decided
+         2026-11-30 knowing that on the black ground this is about 3.2:1,
+         under the 4.5:1 body-text minimum; on paper it is darker than
+         muted and passes. */
+      color: color-mix(in srgb, var(--ink-muted) 60%, var(--black));
       font-family: var(--font-grotesk);
       font-size: 1.125rem;
       text-decoration: none;
       transition: color var(--hover-duration) var(--hover-ease);
+      /* The current page and the hover are safety-orange as text, on every
+         ground — an exception recorded in docs/brand.md, for the nav
+         only. */
       &[aria-current="page"] {
-        color: var(--system);
+        color: var(--safety-orange);
       }
       @media (hover: hover) {
         &:hover {
-          color: var(--system);
+          color: var(--safety-orange);
         }
       }
     }
@@ -359,6 +371,13 @@ const { render = true, overlap = false } = Astro.props;
 
       .nav_links > li:last-child .nav_link {
         padding-right: 0;
+      }
+
+      /* Over a photograph the resting mix has no fixed ground to sit
+         against, so resting links go all the way to `--black`. `:not(:hover)` leaves
+         the orange hover above in charge. */
+      .nav_wrap.on-photo .nav_link:not([aria-current="page"], :hover) {
+        color: var(--black);
       }
     }
   }

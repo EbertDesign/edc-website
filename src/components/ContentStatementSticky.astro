@@ -5,8 +5,7 @@
  * `sticky-visual`), closing on the statement itself, set large across the
  * full width.
  *
- * The copy is lorem ipsum, waiting on the real thing; the photograph is from
- * Ebert Tree Service. The closing line fades up through `Utility/Reveal`.
+ * The photograph is from Ebert Tree Service. The closing line fades up through `Utility/Reveal`.
  */
 import type { HTMLAttributes } from "astro/types";
 import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
@@ -21,13 +20,6 @@ type Props = HTMLAttributes<"div"> & {
 };
 
 const { render = true, class: className, ...rest } = Astro.props;
-
-const lorem = [
-  "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas.",
-  "Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos. Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat.",
-];
-
-const paragraphs = Array.from({ length: 8 }, (_, index) => lorem[index % 2]);
 ---
 
 {
@@ -37,14 +29,28 @@ const paragraphs = Array.from({ length: 8 }, (_, index) => lorem[index % 2]);
         variant="sticky-visual"
         column2Class="statement-sticky_visual"
       >
-        <Eyebrow>Lorem ipsum</Eyebrow>
+        <Eyebrow>Our Heritage</Eyebrow>
         <Heading tag="h2" maxWidth={18}>
-          Lorem ipsum dolor sit amet consectetur adipiscing elit.
+          We're rooted in something older than this company.
         </Heading>
         <div class="statement-sticky_text">
-          {paragraphs.map((text) => (
-            <Paragraph maxWidth={60}>{text}</Paragraph>
-          ))}
+          <Paragraph maxWidth={60}>
+            Harold Ebert started trimming trees in 1952. By the late 1970s, he was running his own company, Ebert Tree Service, in North Canton, Ohio, with the family name on the side of every truck that pulled into a driveway.
+            <br /><br />
+            Harold was always giving back. He donated work to local churches, elderly neighbors and anyone who couldn't easily pay, and when they asked what they owed, he told them not to worry about it. In 1998, he and Jeff even volunteered to care for trees at Arlington National Cemetery.
+            <br /><br />
+            His grandson Zach joined the crew in middle school. Every summer through college, he split wood, raked twigs and leaves, fed brush into the mulcher and hauled lumber while his dad, Jeff, and his grandpa worked the trees overhead.
+            <br /><br />
+            It was hard, unglamorous work, and it came with one rule. Jeff and Harold repeated it on every job site until it stuck: leave it better. Taking down the tree was only half the job. The yard had to look better than when the crew arrived.
+            <br /><br />
+            After Harold passed, Jeff took over the business. But without reliable people, and without systems that could carry the work beyond whoever was doing it, Ebert Tree Service eventually closed. Watching it fade taught Zach that good work alone isn't enough to last.
+            <br /><br />
+            He carried that lesson into the nonprofit world, first as a freelance designer, then through more than four years in marketing and development at River Region United Way, where he saw from the inside how mission-driven organizations really run.
+            <br /><br />
+            Ebert Design Company sits where those two roots meet: the craft and generosity of a family business, and a deep understanding of how nonprofits actually work. One showed what good work looks like. The other, what it takes to last.
+            <br /><br />
+            Today we help nonprofits and purpose-driven brands build what holds the work up: clear strategy, a strong identity and modern systems that keep running long after we pack up. Our job isn't done when we leave. It's done when what we leave keeps growing.
+          </Paragraph>
         </div>
         <Img
           slot="column2"

@@ -31,6 +31,12 @@ type Props = {
   imageSrc?: string;
   /** `srcset` for a static backdrop. */
   imageSrcset?: string;
+  /**
+   * The backdrop's width ÷ height. Only the `overlay` slot needs it: the
+   * layer is sized to the photo as `object-fit: cover` draws it, so what is
+   * placed in it stays on the photo however the panel crops.
+   */
+  imageRatio?: number;
   /** Play the load intro: the backdrop opens full-screen, then collapses in. */
   intro?: boolean;
 };
@@ -40,9 +46,11 @@ const {
   image,
   imageSrc,
   imageSrcset,
+  imageRatio = 1.5,
   intro = false,
 } = Astro.props;
 const content = await slotContent(Astro.slots);
+const overlay = await slotContent(Astro.slots, "overlay");
 ---
 
 {
@@ -52,7 +60,11 @@ const content = await slotContent(Astro.slots);
       <section class:list={["hero-subpage_wrap", intro && "intro"]}>
         <div class:list={["hero-subpage_inner", intro && "hero-intro_panel"]}>
           <div
-            class:list={["hero-subpage_backdrop", intro && "hero-intro_crop"]}
+            class:list={[
+              "hero-subpage_backdrop",
+              intro && "hero-intro_crop",
+              overlay && "has-overlay",
+            ]}
           >
             {image && (
               <SanityImg
@@ -72,6 +84,15 @@ const content = await slotContent(Astro.slots);
                 loading="eager"
                 alt=""
               />
+            )}
+            {overlay && (
+              <div
+                class="hero-subpage_overlay"
+                style={`--_hero-subpage-ratio: ${imageRatio};`}
+                aria-hidden="true"
+              >
+                <Fragment set:html={overlay} />
+              </div>
             )}
           </div>
           <div class="_12-column-grid">
@@ -141,6 +162,30 @@ const content = await slotContent(Astro.slots);
       height: 100%;
       object-fit: cover;
       opacity: 0.8;
+    }
+
+    /* The `overlay` slot: a layer the exact size and place of the photo, for
+       `Media/Annotation` boxes. Stacked, the photo is shown whole, so the
+       layer is simply the backdrop's box. In the panel the photo is cropped
+       by `object-fit: cover`, so the layer is the photo's own ratio, scaled
+       to cover the panel and centred — the same sum the browser does. */
+    .hero-subpage_overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    @media (width >= 62rem) {
+      .hero-subpage_backdrop.has-overlay {
+        container-type: size;
+      }
+
+      .hero-subpage_overlay {
+        inset: 50% auto auto 50%;
+        width: max(100cqw, 100cqh * var(--_hero-subpage-ratio));
+        aspect-ratio: var(--_hero-subpage-ratio);
+        translate: -50% -50%;
+      }
     }
 
     @media (width < 62rem) {

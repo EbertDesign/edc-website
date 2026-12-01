@@ -1,0 +1,90 @@
+---
+/**
+ * One box of the brand's signal overlay: a thin signal-green frame around
+ * something in a photograph, with a Departure label sitting on its top edge.
+ * "Signal-green appears only on black, or as annotation boxes and labels over
+ * photography" — this is the second half of that sentence, so it names the
+ * hue rather than asking for `--system`, which is ink on paper.
+ *
+ * It positions itself in percentages of its parent, so the parent has to be
+ * a box that matches the photo exactly — `SectionHeroSubpage`'s `overlay`
+ * slot is one. Decorative: the layer it sits in is `aria-hidden`, and the
+ * photo's own `alt` carries the meaning.
+ */
+import { slotContent } from "@/utils/slots.ts";
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** Left edge, as a percentage of the photo's width. */
+  x: number;
+  /** Top edge, as a percentage of the photo's height. */
+  y: number;
+  /** Width, as a percentage of the photo's width. */
+  width: number;
+  /** Height, as a percentage of the photo's height. */
+  height: number;
+  /**
+   * Which side of the box the label is flush with. `end` runs it back
+   * leftwards from the right edge, for a box near the photo's right side.
+   */
+  labelAlign?: "start" | "end";
+};
+
+const {
+  render = true,
+  x,
+  y,
+  width,
+  height,
+  labelAlign = "start",
+} = Astro.props;
+const label = await slotContent(Astro.slots);
+---
+
+{
+  render && (
+    <div
+      class:list={["annotation_wrap", labelAlign === "end" && "label-end"]}
+      style={`left: ${x}%; top: ${y}%; width: ${width}%; height: ${height}%;`}
+    >
+      {label && (
+        <span class="annotation_label">
+          <Fragment set:html={label} />
+        </span>
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .annotation_wrap {
+      position: absolute;
+      border: 1px solid var(--signal-green);
+    }
+
+    /* On the box's top edge, flush with its left side and overlapping the
+       frame, so label and frame read as one mark. */
+    .annotation_label {
+      position: absolute;
+      bottom: 100%;
+      left: -1px;
+      padding-inline: 4px;
+      color: var(--on-color);
+      font-family: var(--font-pixel);
+      font-size: var(--label);
+      font-weight: 400;
+      line-height: var(--label-line-height);
+      letter-spacing: 0;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background-color: var(--signal-green);
+    }
+
+    .annotation_wrap.label-end .annotation_label {
+      right: -1px;
+      left: auto;
+    }
+  }
+</style>

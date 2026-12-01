@@ -94,6 +94,7 @@ export const SERVICE_DETAIL_QUERY = defineQuery(/* groq */ `
     symptoms,
     outcomes[]{ _key, title, text },
     deliverables[]->{ ${deliverableFields} },
+    featureImage { ${imageFields} },
     phases[]{ _key, title, text },
     timeline,
     involvement,

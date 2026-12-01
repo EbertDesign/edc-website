@@ -101,6 +101,16 @@ export const service = defineType({
       of: [defineArrayMember({type: 'reference', to: [{type: 'deliverable'}]})],
     }),
     defineField({
+      name: 'featureImage',
+      type: 'image',
+      title: 'Feature image',
+      options: {hotspot: true},
+      group: 'included',
+      description:
+        'The wide picture between the deliverables and How it works. Cropped to 16:9, so set the hotspot. Leave empty and the page shows a placeholder.',
+      fields: [defineField({name: 'alt', type: 'string', title: 'Alternative text'})],
+    }),
+    defineField({
       name: 'phases',
       type: 'array',
       group: 'process',

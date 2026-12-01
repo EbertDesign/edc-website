@@ -204,13 +204,22 @@ scale up unchanged. The brief's names are available as utilities too —
   fills, quiet surfaces. They do not cross into Signal.
 - **Text on any accent fill is `--on-color`.**
 
-**Exceptions, decided 2026-11-18.** Two, and nothing else borrows them:
+**Exceptions, decided 2026-11-18.** Two, and nothing else borrows them
+(a third, for the nav links, was added 2026-11-30 — below):
 
 - The **logo symbol** is safety-orange in both modes (see [Logo](#logo)).
 - The homepage **approach step numbers** (`01`–`04`,
   `SectionApproachHome`) are `--accent-fill` as *text*: signal-green on black,
   safety-orange on paper. Chosen knowing orange text on paper is 2.99:1,
   below even the 3:1 large-text minimum in [Accessibility](#accessibility).
+- The **nav link hover and current-page link** are safety-orange as *text*
+  on every page, which on the dark pages also puts orange on black. Decided
+  2026-11-30. Resting links are `--ink-muted` mixed 40% towards `--black`,
+  which on the black ground is about 3.2:1 — below the 4.5:1 minimum in
+  [Accessibility](#accessibility), chosen knowingly the same day. Where the bar sits over a photograph
+  (`Nav`'s `onPhoto`, used on About, 62rem and up) resting links are
+  `--black` outright; contrast there depends on the photo
+  and is not guaranteed.
 
 ## Flat everywhere
 
@@ -221,8 +230,7 @@ scale up unchanged. The brief's names are available as utilities too —
 
 > **Gradient exception, 2026-11-07.** The rule is "no gradients", but EDC is
 > producing its own. The existing gradients stay until those land —
-> `mesh-gradient.png` on the About hero, `Overlay variant="gradient"`, and the
-> `Marquee` edge mask. Do not strip them as a flat-rule cleanup. Add no new
+> `Overlay variant="gradient"` and the `Marquee` edge mask. Do not strip them as a flat-rule cleanup. Add no new
 > ones.
 >
 > The homepage hero left this list on 2026-11-15: its mesh gradient was
@@ -235,6 +243,11 @@ scale up unchanged. The brief's names are available as utilities too —
 > `CONFIG` and on `.hero-art`. Retuned 2026-11-16 for contrast and
 > legibility. The 9px face is the one exception to the three Departure
 > sizes above, and holds for this art only.
+>
+> The About hero left this list on 2026-11-30: `mesh-gradient.png` was
+> replaced by a photograph of Ebert Tree Service at work (October 2003) under
+> the signal overlay — `Media/Annotation` boxes in `SectionHeroSubpage`'s
+> `overlay` slot. The annotation labels are placeholder copy until approved.
 
 ## Copy
 

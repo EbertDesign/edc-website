@@ -16,6 +16,7 @@ import Section from "@/components/Wrapper/Section.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
 import Button from "@/components/Button.astro";
 import PortraitBitmap from "@/components/Media/PortraitBitmap.astro";
+import Annotation from "@/components/Media/Annotation.astro";
 import ServiceItem from "@/components/Item/ServiceItem.astro";
 import SectionStatementScroll from "@/components/SectionStatementScroll.astro";
 import ContentStatementSticky from "@/components/ContentStatementSticky.astro";
@@ -30,11 +31,18 @@ const [services, team] = await Promise.all([
 <BaseLayout
   title="About"
   overlap
+  navOnPhoto
 >
   <SectionHeroSubpage
-    imageSrc="/images/mesh-gradient.png"
-    imageSrcset="/images/mesh-gradient-p-500.png 500w, /images/mesh-gradient-p-800.png 800w, /images/mesh-gradient-p-1080.png 1080w, /images/mesh-gradient-p-1600.png 1600w, /images/mesh-gradient.png 2000w"
+    imageSrc="/images/about/ebert-tree-skid-loader-2003.jpg"
+    imageSrcset="/images/about/ebert-tree-skid-loader-2003-p-500.jpg 500w, /images/about/ebert-tree-skid-loader-2003-p-800.jpg 800w, /images/about/ebert-tree-skid-loader-2003-p-1080.jpg 1080w, /images/about/ebert-tree-skid-loader-2003-p-1600.jpg 1600w, /images/about/ebert-tree-skid-loader-2003.jpg 2000w"
+    imageRatio={2000 / 1333}
   >
+      {/* The signal overlay. Label copy is placeholder until approved. */}
+      <Fragment slot="overlay">
+        <Annotation x={34.5} y={47} width={29} height={38}>Leave It Better</Annotation>
+        <Annotation x={80.3} y={39} width={6} height={8.6} labelAlign="end">Ebert Tree Service</Annotation>
+      </Fragment>
       <Eyebrow tag="h1" class="fade-in-bottom">About</Eyebrow>
       <h1 class="fade-in-bottom-100ms">Built For Good</h1>
   </SectionHeroSubpage>
@@ -101,15 +109,6 @@ const [services, team] = await Promise.all([
   </Section>
 
   <Section paddingTop="none" gap="0">
-        <Eyebrow tag="h2">Services</Eyebrow>
-        <div class="services-list-container fade-in-bottom w-dyn-list">
-          <div role="list" class="w-dyn-items">
-            {services.map((s) => <ServiceItem service={s} />)}
-          </div>
-        </div>
-  </Section>
-
-  <Section paddingTop="none" gap="0">
         <div class="w-layout-grid _12-column-grid margin-bottom-64 fade-in-bottom">
           <p id="w-node-e063e9c8-34c3-f434-edb6-834a30f086e5-08125e4f" class="text-4xl">Method, with a hint<br />of madness</p>
           <Eyebrow id="w-node-e063e9c8-34c3-f434-edb6-834a30f086e7-08125e4f" tag="h2" class="no-margin-bottom">Process</Eyebrow>
@@ -142,6 +141,15 @@ const [services, team] = await Promise.all([
               <h3>Activation</h3>
               <p id="w-node-_8d3225ac-988e-8623-86ea-26ef7c0952a8-08125e4f" class="light-grey-text">We believe that successful branding requires internal acceptance and embrace. They create experiences to align employees with the brand strategy and operationalize it across all departments, tying brand activities to business outcomes. Ebert Design ensures brand consistency in the market and supports clients with ongoing consultancy and a network of complementary talent for content production and marketing.</p>
             </div>
+          </div>
+        </div>
+  </Section>
+
+  <Section paddingTop="none" gap="0">
+        <Eyebrow tag="h2">Services</Eyebrow>
+        <div class="services-list-container fade-in-bottom w-dyn-list">
+          <div role="list" class="w-dyn-items">
+            {services.map((s) => <ServiceItem service={s} />)}
           </div>
         </div>
   </Section>

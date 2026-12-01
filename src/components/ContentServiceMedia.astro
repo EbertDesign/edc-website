@@ -12,13 +12,20 @@ type Props = {
 const { render = true, image } = Astro.props;
 
 const placeholder = "/images/tripoint-style-sheet";
+
+// The frame crops the picture, so keep the editor's hotspot in view.
+const hotspot = image?.hotspot as { x?: number; y?: number } | null | undefined;
+const focus =
+  typeof hotspot?.x === "number" && typeof hotspot?.y === "number"
+    ? `object-position: ${hotspot.x * 100}% ${hotspot.y * 100}%`
+    : undefined;
 ---
 
 {
   render && (
     <figure class="service-media_wrap fade-in-bottom">
       {image?.asset ? (
-        <SanityImg image={image} class="service-media_image" />
+        <SanityImg image={image} class="service-media_image" style={focus} />
       ) : (
         <img
           class="service-media_image"
