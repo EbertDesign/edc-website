@@ -63,6 +63,13 @@ const socialImageAlt = imageAlt ?? (image ? (title ?? SITE_NAME) : SITE_IMAGE_AL
 <meta name="twitter:image" content={socialImage} />
 <meta name="twitter:image:alt" content={socialImageAlt} />
 
+{/* Icons, all drawn from the logo's symbol. The `.ico` is listed first with
+    `sizes="32x32"` so browsers that understand SVG pick the SVG and the rest
+    fall back to it. The touch icon and the manifest's two PNGs are the
+    home-screen "webclip": the symbol on `--black`, full-bleed, because iOS
+    and Android round the corners themselves. */}
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<link rel="icon" href="/favicon.ico" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
 <meta name="generator" content={Astro.generator} />
