@@ -203,11 +203,31 @@ const overlay = await slotContent(Astro.slots, "overlay");
         position: relative;
         width: 100%;
       }
+
+      /* The export's `.subpage-hero-text-container` once the hero stacks:
+         the inner has dropped its gutters so the photo runs full-bleed, so
+         the title takes the page gutters itself (48 / 40 / 24px) and sits
+         48px under the photo. */
+      .hero-subpage_content {
+        width: 100%;
+        margin-top: 3rem;
+        padding-inline: 3rem;
+      }
+    }
+
+    @media (width < 48rem) {
+      .hero-subpage_content {
+        padding-inline: 2.5rem;
+      }
     }
 
     @media (width < 30rem) {
       .hero-subpage_wrap {
         margin-bottom: 5rem;
+      }
+
+      .hero-subpage_content {
+        padding-inline: 1.5rem;
       }
     }
   }

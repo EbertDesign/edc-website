@@ -330,8 +330,29 @@ const arrow = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/200
       .hero-section {
         height: auto;
       }
+      /* The export's `.container.hero-top-container` and
+         `.hero-bottom-container` below 992px: both let go of their vh
+         heights, the top drops its gutters so the art runs full-bleed, and
+         the bottom takes the export's `.container` gutters (48 / 40 / 24px).
+         Without these the headline overflowed a 68vh box onto the columns. */
+      .hero-home_top {
+        height: auto;
+        margin-bottom: 80px;
+        padding-inline: 0;
+      }
+      .hero-home_bottom {
+        height: auto;
+        padding-inline: 48px;
+      }
       .hero-image-container.hero-art {
+        /* The export's panel took its height from the square gradient image
+           inside it. The canvas is out of flow, so the box is given that
+           square itself — capped at the desktop panel's 68vh, which also
+           keeps it inside the viewport-sized canvas it crops. */
         width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        max-height: 68vh;
         position: relative;
       }
       .hero-usp-container {
@@ -360,18 +381,27 @@ const arrow = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/200
       .hero-section {
         padding-top: 0;
       }
+      .hero-home_bottom {
+        padding-inline: 40px;
+      }
       .hero-usp-container {
         max-width: 100%;
       }
       .home-hero-text {
         margin-left: 40px;
-        font-size: 4.8rem;
+        /* The export's 4.8rem is where this lands at 767px. It was a fixed
+           size there, set for a shorter headline; held down to 480px it
+           ran this one to six lines. Scaling it meets the 2.7rem below. */
+        font-size: clamp(2.7rem, 10vw, 4.8rem);
       }
     }
 
     @media screen and (max-width: 479px) {
       .hero-section {
         padding-top: 80px;
+      }
+      .hero-home_bottom {
+        padding-inline: 24px;
       }
       .home-hero-text {
         margin-top: -19px;
