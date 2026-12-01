@@ -1,0 +1,62 @@
+---
+import type { ComponentProps } from "astro/types";
+import SanityImg from "@/components/Media/SanityImg.astro";
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The image, as projected by the site's queries. Without one, a placeholder is shown. */
+  image?: ComponentProps<typeof SanityImg>["image"];
+};
+
+const { render = true, image } = Astro.props;
+
+const placeholder = "/images/tripoint-style-sheet";
+---
+
+{
+  render && (
+    <figure class="service-media_wrap fade-in-bottom">
+      {image?.asset ? (
+        <SanityImg image={image} class="service-media_image" />
+      ) : (
+        <img
+          class="service-media_image"
+          src={`${placeholder}.png`}
+          srcset={[500, 800, 1080, 1600, 2000]
+            .map((width) => `${placeholder}-p-${width}.png ${width}w`)
+            .join(", ")}
+          sizes="100vw"
+          width="2750"
+          height="1834"
+          alt=""
+          loading="lazy"
+        />
+      )}
+    </figure>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* A wide picture between two runs of text. Taller below 48rem, `Grid`'s
+       medium breakpoint, where a 16:9 strip would be too thin to read. */
+    .service-media_wrap {
+      width: 100%;
+      margin: 0;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background-color: var(--ground-raised);
+      @media (width >= 48rem) {
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    .service-media_image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+</style>

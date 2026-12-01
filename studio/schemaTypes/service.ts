@@ -2,7 +2,7 @@ import {defineType, defineField, defineArrayMember} from 'sanity'
 import {SparklesIcon} from '@sanity/icons/Sparkles'
 
 /**
- * A service line — Brand Strategy, Brand Culture, Brand Identity, Brand
+ * A service line — Strategy & Culture, Brand Identity, Web & Digital, Brand
  * Application. Four of them, shown in a fixed order with a "01"–"04" label.
  * Webflow collection "Services".
  */

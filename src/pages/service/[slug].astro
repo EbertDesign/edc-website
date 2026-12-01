@@ -20,26 +20,20 @@ import CtaContact from "@/components/ContentCtaContact.astro";
 import DeliverableItem from "@/components/Item/DeliverableItem.astro";
 import ContentServiceRow from "@/components/ContentServiceRow.astro";
 import ContentServiceList from "@/components/ContentServiceList.astro";
+import ContentServiceProcess from "@/components/ContentServiceProcess.astro";
+import ContentServiceMedia from "@/components/ContentServiceMedia.astro";
 import ContentQuote from "@/components/ContentQuote.astro";
 import { sanityClient, SERVICE_DETAIL_QUERY } from "@/utils/sanity.ts";
-import { withSample } from "@/utils/serviceSample.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, SERVICE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
   const slugs = await sanityClient.fetch(SERVICE_SLUGS_QUERY);
-  const paths = slugs.map(({ slug }) => ({ params: { slug }, props: { source: slug, sample: false } }));
-  /* Development only: each service again at `<slug>-sample`, with its empty
-     sections filled by placeholder copy. Never built. */
-  const samples = import.meta.env.DEV
-    ? slugs.map(({ slug }) => ({ params: { slug: `${slug}-sample` }, props: { source: slug, sample: true } }))
-    : [];
-  return [...paths, ...samples];
+  return slugs.map(({ slug }) => ({ params: { slug } }));
 }
 
-const { source, sample } = Astro.props;
-const found = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug: source });
-if (!found) throw new Error(`No document for /${Astro.url.pathname}`);
-const s = sample ? withSample(found) : found;
+const { slug } = Astro.params;
+const s = await sanityClient.fetch(SERVICE_DETAIL_QUERY, { slug });
+if (!s) throw new Error(`No document for /${Astro.url.pathname}`);
 
 const cases = s.featuredCases?.length ? s.featuredCases : (s.cases ?? []);
 const facts = [
@@ -91,12 +85,14 @@ const facts = [
       </div>
   </Section>
 
+  <!-- A picture between the two long lists. A placeholder until it has a CMS field. -->
+  <Section paddingTop="none" gap="0">
+    <ContentServiceMedia />
+  </Section>
+
   <!-- Process: the phases, then what to expect -->
   <Section render={!!s.phases?.length || facts.length > 0} paddingTop="none" gap="0">
-    <ContentServiceRow label="How it works">
-      <ContentServiceList items={s.phases} variant="rows" numbered />
-      <ContentServiceList items={facts} variant="columns" />
-    </ContentServiceRow>
+    <ContentServiceProcess phases={s.phases} facts={facts} />
   </Section>
 
   <!-- Proof: a client's words, then the work -->
