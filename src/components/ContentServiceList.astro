@@ -17,9 +17,8 @@ type Props = {
    *
    * - `lines` — one statement per line, ruled (default)
    * - `columns` — side by side from 62rem up
-   * - `rows` — stacked, the title beside its text from 62rem up
    */
-  variant?: "lines" | "columns" | "rows";
+  variant?: "lines" | "columns";
   /** Numbers each entry, "01" onward. */
   numbered?: boolean;
 };
@@ -104,15 +103,6 @@ const Tag = numbered ? "ol" : "ul";
       .service-list_wrap.columns & {
         @media (width >= 62rem) {
           border-bottom: 0;
-        }
-      }
-
-      .service-list_wrap.rows & {
-        @media (width >= 62rem) {
-          display: grid;
-          grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 1.5fr);
-          column-gap: 2.5rem;
-          align-items: baseline;
         }
       }
     }

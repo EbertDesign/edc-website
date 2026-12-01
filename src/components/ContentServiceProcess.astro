@@ -1,0 +1,92 @@
+---
+import Eyebrow from "@/components/Typography/Eyebrow.astro";
+
+type Entry = {
+  title?: string | null;
+  text?: string | null;
+};
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The steps, in order. One without a title is skipped. */
+  phases?: Entry[] | null;
+  /** What to expect, shown in columns under the steps. One without text is skipped. */
+  facts?: Entry[] | null;
+};
+
+const { render = true, phases, facts } = Astro.props;
+
+const steps = (phases ?? []).filter((phase) => phase?.title);
+const details = (facts ?? []).filter((fact) => fact?.title && fact?.text);
+---
+
+{
+  render && (steps.length > 0 || details.length > 0) && (
+    <div class="service-process_wrap">
+      <Eyebrow tag="h2">How it works</Eyebrow>
+
+      <div class="list-container fade-in-bottom">
+        {steps.map((step, index) => (
+          <div class="list-item-container">
+            <p>{String(index + 1).padStart(2, "0")}</p>
+            <div>
+              <h3>{step.title}</h3>
+              <p class="light-grey-text">{step.text}</p>
+            </div>
+          </div>
+        ))}
+
+        {details.length > 0 && (
+          <dl class="service-process_facts">
+            {details.map((fact) => (
+              <div class="service-process_fact">
+                <dt class="service-process_term text-style-h4">{fact.title}</dt>
+                <dd class="service-process_detail text-style-body">{fact.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* The numbered list is the About page's Process section, class for
+       class, without its headline. Only the facts beneath it are new: they
+       take the list's own 4rem of air, and turn to columns at 62rem, where
+       the detail pages' grid opens out. */
+    .service-process_wrap {
+      width: 100%;
+    }
+
+    .service-process_facts {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6) 2.5rem;
+      margin: 0;
+      padding-top: 4rem;
+      @media (width >= 62rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .service-process_fact {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .service-process_term {
+      margin: 0;
+    }
+
+    .service-process_detail {
+      max-width: 40ch;
+      margin: 0;
+      color: var(--ink-muted);
+    }
+  }
+</style>
