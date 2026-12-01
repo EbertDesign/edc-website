@@ -17,7 +17,8 @@ import PortableText from "@/components/Typography/PortableText.astro";
 import CtaContact from "@/components/ContentCtaContact.astro";
 import DeliverableItem from "@/components/Item/DeliverableItem.astro";
 import CaseCard from "@/components/Item/CaseCard.astro";
-import { sanityClient, CASE_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { sanityClient, socialImageUrl, CASE_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { metaDescription } from "@/utils/seo.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, CASE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
@@ -30,7 +31,13 @@ const c = await sanityClient.fetch(CASE_DETAIL_QUERY, { slug });
 if (!c) throw new Error(`No document for /${Astro.url.pathname}`);
 ---
 
-<BaseLayout title={c.title} description={c.description ?? undefined} overlap>
+<BaseLayout
+  title={c.title}
+  description={metaDescription(c.description ?? c.subheading)}
+  image={socialImageUrl(c.thumbnail)}
+  imageAlt={c.thumbnail?.alt ?? undefined}
+  overlap
+>
   <SectionHeroSubpage image={c.thumbnail} intro>
       <a href="/work" class="subtle-text-link">Back to cases</a>
       <h1 class="text-7xl margin-top-64">{c.title}</h1>

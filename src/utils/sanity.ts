@@ -16,6 +16,26 @@ const builder = createImageUrlBuilder(sanityClient);
 export const urlFor = (source: Parameters<typeof builder.image>[0]) =>
   builder.image(source).auto("format");
 
+/**
+ * A Sanity image as a 1200×630 share image for `og:image`, cropped around the
+ * hotspot. JPEG rather than `auto("format")`: link-preview crawlers do not all
+ * accept WebP or AVIF. `undefined` without an asset, so the page falls back to
+ * the default `/og-image.jpg`.
+ */
+export const socialImageUrl = (
+  source: ({ asset?: unknown } & object) | null | undefined,
+): string | undefined =>
+  source?.asset
+    ? builder
+        .image(source as Parameters<typeof builder.image>[0])
+        .width(1200)
+        .height(630)
+        .fit("crop")
+        .format("jpg")
+        .quality(80)
+        .url()
+    : undefined;
+
 /** The image projection every query uses: asset URL, size, blur placeholder, alt. */
 const imageFields = /* groq */ `
   asset->{ _id, url, metadata { lqip, dimensions { width, height } } },

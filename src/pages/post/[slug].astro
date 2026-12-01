@@ -10,7 +10,8 @@ import SanityImg from "@/components/Media/SanityImg.astro";
 import PortableText from "@/components/Typography/PortableText.astro";
 import CtaContact from "@/components/ContentCtaContact.astro";
 import FormattedDate from "@/components/Utility/FormattedDate.astro";
-import { sanityClient, POST_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { sanityClient, socialImageUrl, POST_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { metaDescription, portableTextToPlain } from "@/utils/seo.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, POST_SLUGS_QUERY } = await import("@/utils/sanity.ts");
@@ -23,7 +24,14 @@ const p = await sanityClient.fetch(POST_DETAIL_QUERY, { slug });
 if (!p) throw new Error(`No document for /${Astro.url.pathname}`);
 ---
 
-<BaseLayout title={p.title} type="article">
+<BaseLayout
+  title={p.title}
+  description={metaDescription(portableTextToPlain(p.body))}
+  image={socialImageUrl(p.mainImage)}
+  imageAlt={p.mainImage?.alt ?? undefined}
+  type="article"
+  publishedAt={p.publishedAt ?? undefined}
+>
   <Section paddingTop="none" paddingBottom="none" class="subpage-hero-section" gap="0">
       <div class="w-layout-grid _12-column-grid">
         <div class="fade-in-bottom cell-post-head">

@@ -12,9 +12,7 @@
   "defaultTarget": "all",
   "githubAccount": "EbertDesign",
   "hosting": {
-    "provider": "cloudflare-workers",
-    "accountId": "fb7ded45dc0cd111d2d3732e3ee676e7",
-    "project": "edc-website"
+    "provider": "none"
   },
   "buildScript": "build",
   "beforePublish": [],

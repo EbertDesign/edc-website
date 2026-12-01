@@ -23,7 +23,8 @@ import ContentServiceList from "@/components/ContentServiceList.astro";
 import ContentServiceProcess from "@/components/ContentServiceProcess.astro";
 import ContentServiceMedia from "@/components/ContentServiceMedia.astro";
 import ContentQuote from "@/components/ContentQuote.astro";
-import { sanityClient, SERVICE_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { sanityClient, socialImageUrl, SERVICE_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { metaDescription } from "@/utils/seo.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, SERVICE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
@@ -43,7 +44,13 @@ const facts = [
 ].filter((fact) => fact.text);
 ---
 
-<BaseLayout title={s.title} description={s.description ?? undefined} overlap>
+<BaseLayout
+  title={s.title}
+  description={metaDescription(s.description)}
+  image={socialImageUrl(s.image)}
+  imageAlt={s.image?.alt ?? undefined}
+  overlap
+>
   <SectionHeroSubpage image={s.image}>
       <Eyebrow>Service</Eyebrow>
       <h1>{s.title}</h1>

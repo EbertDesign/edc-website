@@ -9,6 +9,7 @@ import Section from "@/components/Wrapper/Section.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
 import SanityImg from "@/components/Media/SanityImg.astro";
 import { sanityClient, TEAM_DETAIL_QUERY } from "@/utils/sanity.ts";
+import { metaDescription } from "@/utils/seo.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, TEAM_SLUGS_QUERY } = await import("@/utils/sanity.ts");
@@ -21,7 +22,10 @@ const m = await sanityClient.fetch(TEAM_DETAIL_QUERY, { slug });
 if (!m) throw new Error(`No document for /${Astro.url.pathname}`);
 ---
 
-<BaseLayout title={m.name} description={m.bio ?? undefined}>
+<BaseLayout
+  title={m.jobTitle ? `${m.name}, ${m.jobTitle}` : m.name}
+  description={metaDescription(m.bio)}
+>
   <Section paddingTop="none" paddingBottom="none" class="subpage-hero-section margin-top-48" gap="0">
       <div class="w-layout-grid _12-column-grid">
         <a href="/about#team" class="subtle-text-link cell-team-back">Back to team</a>
