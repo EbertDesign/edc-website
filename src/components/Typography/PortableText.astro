@@ -3,7 +3,8 @@
  * Rich text from Sanity, rendered into the export's `.rich-text-block` so the
  * existing `site.css` rules for headings, lists, quotes and figures inside a
  * post keep applying unchanged. Images and links are the two node types the
- * imported content actually contains; each has its own component.
+ * imported content actually contains; each has its own component, as does
+ * the `media` block added since for looping video.
  *
  * Pass 2 folds this into `Typography/RichText` once that component's styles
  * are the ones doing the work.
@@ -11,6 +12,7 @@
 import { PortableText as Renderer } from "astro-portabletext";
 import type { HTMLAttributes } from "astro/types";
 import ImageBlock from "./PortableTextImage.astro";
+import MediaBlock from "./PortableTextMedia.astro";
 import Link from "./PortableTextLink.astro";
 
 type Props = HTMLAttributes<"div"> & {
@@ -28,7 +30,7 @@ const { render = true, value, class: className, ...rest } = Astro.props;
     <div class:list={["rich-text-block", "w-richtext", className]} {...rest}>
       <Renderer
         value={value as never}
-        components={{ type: { image: ImageBlock }, mark: { link: Link } }}
+        components={{ type: { image: ImageBlock, media: MediaBlock }, mark: { link: Link } }}
       />
     </div>
   )

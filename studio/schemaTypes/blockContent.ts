@@ -1,12 +1,15 @@
 import {defineType, defineArrayMember, defineField} from 'sanity'
 import {ImageIcon} from '@sanity/icons/Image'
+import {PlayIcon} from '@sanity/icons/Play'
+import {requireMedia} from './media'
 
 /**
  * Rich text, shared by every document that has a body.
  *
  * The shape is what the Webflow rich-text fields actually used, and nothing
  * more: paragraphs, h2/h3, blockquotes, bullet and numbered lists, bold and
- * italic, links, and figures with a caption. The one `<h1>` found inside a
+ * italic, links, and figures with a caption, plus the `media` block added
+ * since for looping video. The one `<h1>` found inside a
  * post body was demoted to h2 on import — the page already has an h1.
  */
 export const blockContent = defineType({
@@ -58,6 +61,14 @@ export const blockContent = defineType({
         defineField({name: 'alt', type: 'string', title: 'Alternative text'}),
         defineField({name: 'caption', type: 'string', title: 'Caption'}),
       ],
+    }),
+    /* Listed after `image`, so an image dropped or pasted into the text still
+       becomes an image block. This one is for placing a looping video. */
+    defineArrayMember({
+      type: 'media',
+      title: 'Image or video',
+      icon: PlayIcon,
+      validation: (rule) => rule.custom(requireMedia),
     }),
   ],
 })

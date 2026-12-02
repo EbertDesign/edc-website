@@ -42,6 +42,26 @@ const imageFields = /* groq */ `
   alt, hotspot, crop
 `;
 
+/**
+ * A `media` object: an image or a looping video. The video is its file's URL,
+ * since files have no pipeline to build one from; `image` and `poster` are
+ * images like any other.
+ */
+const mediaFields = /* groq */ `
+  mediaType,
+  alt,
+  caption,
+  image { ${imageFields} },
+  "video": video.asset->{ url, mimeType },
+  poster { ${imageFields} }
+`;
+
+/** Rich text, with each `media` block's assets resolved. Every other node passes through. */
+const richTextFields = /* groq */ `
+  ...,
+  _type == "media" => { ${mediaFields} }
+`;
+
 /** A case as it appears in a list — on the homepage, /work, and a service page. */
 const caseCardFields = /* groq */ `
   _id,
@@ -67,9 +87,16 @@ export const CASE_DETAIL_QUERY = defineQuery(/* groq */ `
   *[_type == "caseStudy" && slug.current == $slug][0]{
     ${caseCardFields},
     description,
-    process,
-    impact,
-    gallery[]{ _key, ${imageFields} },
+    leadMedia { ${mediaFields} },
+    secondaryMedia { ${mediaFields} },
+    process[]{ ${richTextFields} },
+    impact[]{ ${richTextFields} },
+    gallery[]{
+      _key,
+      _type == "media" => { ${mediaFields} },
+      // Until the gallery migration has run, an item is still a bare image.
+      _type == "image" => { "mediaType": "image", alt, "image": { ${imageFields} } }
+    },
     deliverables[]->{ _id, title, "slug": slug.current, subtitle, description, image { ${imageFields} } },
     "next": *[_type == "caseStudy" && defined(slug.current) && publishedAt < ^.publishedAt]
       | order(publishedAt desc)[0]{ ${caseCardFields} }
@@ -197,7 +224,7 @@ export const POST_DETAIL_QUERY = defineQuery(/* groq */ `
     publishedAt,
     mainImage { ${imageFields} },
     body[]{
-      ...,
+      ${richTextFields},
       _type == "image" => { ${imageFields}, caption }
     }
   }

@@ -1,5 +1,6 @@
 import {defineType, defineField, defineArrayMember} from 'sanity'
 import {CaseIcon} from '@sanity/icons/Case'
+import {requireMedia} from './media'
 
 /**
  * A piece of client work. Webflow collection "Cases".
@@ -84,19 +85,27 @@ export const caseStudy = defineType({
       type: 'image',
       options: {hotspot: true},
       group: 'media',
+      description: 'Represents the case in lists and behind the title. Always an image.',
       fields: [defineField({name: 'alt', type: 'string', title: 'Alternative text'})],
+    }),
+    defineField({
+      name: 'leadMedia',
+      type: 'media',
+      group: 'media',
+      description: 'Shown directly after the summary. Leave empty to show nothing there.',
+    }),
+    defineField({
+      name: 'secondaryMedia',
+      type: 'media',
+      group: 'media',
+      description: 'Shown directly after the deliverables. Leave empty to show nothing there.',
     }),
     defineField({
       name: 'gallery',
       type: 'array',
       group: 'media',
-      of: [
-        defineArrayMember({
-          type: 'image',
-          options: {hotspot: true},
-          fields: [defineField({name: 'alt', type: 'string', title: 'Alternative text'})],
-        }),
-      ],
+      description: 'Shown at the end of the page, after Impact.',
+      of: [defineArrayMember({type: 'media', validation: (rule) => rule.custom(requireMedia)})],
     }),
     defineField({
       name: 'legacyId',

@@ -12,13 +12,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import SectionHeroSubpage from "@/components/SectionHeroSubpage.astro";
 import Section from "@/components/Wrapper/Section.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
-import SanityImg from "@/components/Media/SanityImg.astro";
+import Media from "@/components/Media/Media.astro";
 import PortableText from "@/components/Typography/PortableText.astro";
 import CtaContact from "@/components/ContentCtaContact.astro";
 import DeliverableItem from "@/components/Item/DeliverableItem.astro";
 import CaseCard from "@/components/Item/CaseCard.astro";
 import { sanityClient, socialImageUrl, CASE_DETAIL_QUERY } from "@/utils/sanity.ts";
 import { metaDescription } from "@/utils/seo.ts";
+import { hasMedia } from "@/utils/media.ts";
 
 export async function getStaticPaths() {
   const { sanityClient, CASE_SLUGS_QUERY } = await import("@/utils/sanity.ts");
@@ -29,6 +30,8 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const c = await sanityClient.fetch(CASE_DETAIL_QUERY, { slug });
 if (!c) throw new Error(`No document for /${Astro.url.pathname}`);
+
+const gallery = (c.gallery ?? []).filter(hasMedia);
 ---
 
 <BaseLayout
@@ -51,6 +54,12 @@ if (!c) throw new Error(`No document for /${Astro.url.pathname}`);
       </div>
   </Section>
 
+  {hasMedia(c.leadMedia) && (
+    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
+        <Media media={c.leadMedia} class="fade-in-bottom" />
+  </Section>
+  )}
+
   <Section paddingTop="none" gap="0">
       <div class="w-layout-grid _12-column-grid margin-top-80">
         <Eyebrow tag="h2" class="no-margin-bottom cell-list-label">Deliverables</Eyebrow>
@@ -64,6 +73,12 @@ if (!c) throw new Error(`No document for /${Astro.url.pathname}`);
       </div>
   </Section>
 
+  {hasMedia(c.secondaryMedia) && (
+    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
+        <Media media={c.secondaryMedia} class="fade-in-bottom" />
+  </Section>
+  )}
+
   {c.process && (
     <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
         <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
@@ -75,26 +90,26 @@ if (!c) throw new Error(`No document for /${Astro.url.pathname}`);
   </Section>
   )}
 
-  {c.gallery && c.gallery.length > 0 && (
-    <Section paddingTop="none" gap="0">
-        <div class="w-dyn-list">
-          <div role="list" class="images-grid w-dyn-items">
-            {c.gallery.map((img) => (
-              <div role="listitem" class="project-image w-dyn-item">
-                <SanityImg image={img} class="fade-in-bottom" sizes="(min-width: 62rem) 50vw, 100vw" />
-              </div>
-            ))}
-          </div>
-        </div>
-  </Section>
-  )}
-
   {c.impact && (
     <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
         <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
           <Eyebrow tag="h2" class="cell-story-label">Impact</Eyebrow>
           <div class="cell-story-body">
             <PortableText value={c.impact} />
+          </div>
+        </div>
+  </Section>
+  )}
+
+  {gallery.length > 0 && (
+    <Section paddingTop="none" gap="0">
+        <div class="w-dyn-list">
+          <div role="list" class="images-grid w-dyn-items">
+            {gallery.map((item) => (
+              <div role="listitem" class="project-image w-dyn-item">
+                <Media media={item} class="fade-in-bottom" />
+              </div>
+            ))}
           </div>
         </div>
   </Section>
