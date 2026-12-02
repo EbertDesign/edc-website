@@ -87,6 +87,7 @@ export const CASE_DETAIL_QUERY = defineQuery(/* groq */ `
   *[_type == "caseStudy" && slug.current == $slug][0]{
     ${caseCardFields},
     description,
+    heroMedia { ${mediaFields} },
     leadMedia { ${mediaFields} },
     secondaryMedia { ${mediaFields} },
     process[]{ ${richTextFields} },

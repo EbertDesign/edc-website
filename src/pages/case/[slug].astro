@@ -41,7 +41,7 @@ const gallery = (c.gallery ?? []).filter(hasMedia);
   imageAlt={c.thumbnail?.alt ?? undefined}
   overlap
 >
-  <SectionHeroSubpage image={c.thumbnail} intro>
+  <SectionHeroSubpage image={c.thumbnail} media={c.heroMedia} intro>
       <a href="/work" class="subtle-text-link">Back to cases</a>
       <h1 class="text-7xl margin-top-64">{c.title}</h1>
   </SectionHeroSubpage>

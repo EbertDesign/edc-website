@@ -85,8 +85,16 @@ export const caseStudy = defineType({
       type: 'image',
       options: {hotspot: true},
       group: 'media',
-      description: 'Represents the case in lists and behind the title. Always an image.',
+      description:
+        'Represents the case in lists and link previews, and sits behind the title unless Hero media is set. Always an image.',
       fields: [defineField({name: 'alt', type: 'string', title: 'Alternative text'})],
+    }),
+    defineField({
+      name: 'heroMedia',
+      type: 'media',
+      group: 'media',
+      description:
+        'The backdrop behind the title at the top of the case page: an image or a looping video, cropped to fill the panel. Leave empty to use the thumbnail.',
     }),
     defineField({
       name: 'leadMedia',

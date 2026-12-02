@@ -13,8 +13,7 @@
 import type { ComponentProps } from "astro/types";
 import SanityImg from "./SanityImg.astro";
 import Video from "./Video.astro";
-import { urlFor } from "@/utils/sanity.ts";
-import { hasMedia } from "@/utils/media.ts";
+import { hasMedia, posterFor } from "@/utils/media.ts";
 
 type SanityImage = ComponentProps<typeof SanityImg>["image"];
 
@@ -45,23 +44,10 @@ const { render = true, media, sizes = "100vw", loading = "lazy", class: classNam
 const isVideo = media?.mediaType === "video";
 const alt = media?.alt ?? "";
 
-const poster = media?.poster?.asset ? media.poster : null;
-const posterDims = poster?.asset?.metadata?.dimensions;
-const crop = poster?.crop as
-  | { top?: number; bottom?: number; left?: number; right?: number }
-  | null
-  | undefined;
-const posterWidth = (posterDims?.width ?? 0) * (1 - (crop?.left ?? 0) - (crop?.right ?? 0));
-const posterHeight = (posterDims?.height ?? 0) * (1 - (crop?.top ?? 0) - (crop?.bottom ?? 0));
-const posterUrl = poster
-  ? urlFor(poster)
-      .width(Math.min(Math.round(posterWidth) || 1600, 2000))
-      .url()
-  : undefined;
-const ratio =
-  posterWidth && posterHeight
-    ? ({ variant: "custom", ratio: `${Math.round(posterWidth)} / ${Math.round(posterHeight)}` } as const)
-    : ({ variant: "auto" } as const);
+const poster = posterFor(media?.poster);
+const ratio = poster.ratio
+  ? ({ variant: "custom", ratio: poster.ratio } as const)
+  : ({ variant: "auto" } as const);
 ---
 
 {
@@ -71,7 +57,7 @@ const ratio =
         <div class="media_video">
           <Video
             src={media?.video?.url ?? undefined}
-            poster={posterUrl}
+            poster={poster.url}
             {...ratio}
             class="media_player"
             preload="metadata"
