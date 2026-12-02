@@ -112,7 +112,7 @@ export const caseStudy = defineType({
       name: 'gallery',
       type: 'array',
       group: 'media',
-      description: 'Shown at the end of the page, after Impact.',
+      description: 'Shown between Process and Impact.',
       of: [defineArrayMember({type: 'media', validation: (rule) => rule.custom(requireMedia)})],
     }),
     defineField({

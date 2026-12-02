@@ -90,17 +90,6 @@ const gallery = (c.gallery ?? []).filter(hasMedia);
   </Section>
   )}
 
-  {c.impact && (
-    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
-        <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
-          <Eyebrow tag="h2" class="cell-story-label">Impact</Eyebrow>
-          <div class="cell-story-body">
-            <PortableText value={c.impact} />
-          </div>
-        </div>
-  </Section>
-  )}
-
   {gallery.length > 0 && (
     <Section paddingTop="none" gap="0">
         <div class="w-dyn-list">
@@ -110,6 +99,17 @@ const gallery = (c.gallery ?? []).filter(hasMedia);
                 <Media media={item} class="fade-in-bottom" />
               </div>
             ))}
+          </div>
+        </div>
+  </Section>
+  )}
+
+  {c.impact && (
+    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
+        <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
+          <Eyebrow tag="h2" class="cell-story-label">Impact</Eyebrow>
+          <div class="cell-story-body">
+            <PortableText value={c.impact} />
           </div>
         </div>
   </Section>
