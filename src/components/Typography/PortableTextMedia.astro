@@ -1,0 +1,18 @@
+---
+/**
+ * A `media` block inside rich text: an image or a looping video placed in
+ * the Studio. The older `image` block still has `PortableTextImage`.
+ */
+import type { ComponentProps } from "astro/types";
+import type { Props as PtProps } from "astro-portabletext/types";
+import Media from "@/components/Media/Media.astro";
+
+type MediaNode = NonNullable<ComponentProps<typeof Media>["media"]> & {
+  _key: string;
+  _type: "media";
+};
+
+const { node } = Astro.props as PtProps<MediaNode>;
+---
+
+<Media media={node} sizes="(min-width: 62rem) 81vw, 100vw" />

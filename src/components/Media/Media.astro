@@ -1,0 +1,182 @@
+---
+/**
+ * An image or a looping video from Sanity's `media` type, as projected by
+ * `mediaFields` in `utils/sanity.ts`. One component for every slot that takes
+ * either: a case study's lead and secondary media, its gallery, and a media
+ * block inside rich text.
+ *
+ * An image goes through `SanityImg`. A video autoplays muted and loops with
+ * no controls, at its own proportions and never cropped; the poster holds
+ * the space until the file's size is known. Under `prefers-reduced-motion` it does not start:
+ * the poster stays up with a button that plays and pauses it.
+ */
+import type { ComponentProps } from "astro/types";
+import SanityImg from "./SanityImg.astro";
+import Video from "./Video.astro";
+import { hasMedia, posterFor } from "@/utils/media.ts";
+
+type SanityImage = ComponentProps<typeof SanityImg>["image"];
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The media as projected by the site's queries. Nothing is output without an image or a video file. */
+  media:
+    | {
+        mediaType?: string | null;
+        alt?: string | null;
+        caption?: string | null;
+        image?: SanityImage;
+        video?: { url?: string | null; mimeType?: string | null } | null;
+        poster?: SanityImage;
+      }
+    | null
+    | undefined;
+  /** How much of the viewport the image covers. Defaults to the full width. */
+  sizes?: string;
+  /** Defer loading until the image nears the viewport. Set `eager` for anything above the fold. */
+  loading?: "lazy" | "eager";
+  class?: string;
+};
+
+const { render = true, media, sizes = "100vw", loading = "lazy", class: className } = Astro.props;
+
+const isVideo = media?.mediaType === "video";
+const alt = media?.alt ?? "";
+
+const poster = posterFor(media?.poster);
+const ratio = poster.ratio
+  ? ({ variant: "custom", ratio: poster.ratio } as const)
+  : ({ variant: "auto" } as const);
+---
+
+{
+  render && hasMedia(media) && (
+    <figure class:list={["media_wrap", className]}>
+      {isVideo ? (
+        <div class="media_video">
+          <Video
+            src={media?.video?.url ?? undefined}
+            poster={poster.url}
+            {...ratio}
+            class="media_player"
+            preload="metadata"
+            aria-label={alt || undefined}
+          />
+          <button type="button" class="media_toggle text-style-label-md">
+            <span class="media_toggle-play">Play</span>
+            <span class="media_toggle-pause">Pause</span>
+          </button>
+        </div>
+        <script is:inline>
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const video = document.currentScript.previousElementSibling.querySelector("video");
+            video.removeAttribute("autoplay");
+            video.pause();
+          }
+        </script>
+      ) : (
+        <SanityImg image={media?.image} alt={alt} sizes={sizes} loading={loading} class="media_image" />
+      )}
+      {media?.caption && <figcaption class="media_caption">{media.caption}</figcaption>}
+    </figure>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .media_wrap {
+      margin: 0;
+      width: 100%;
+    }
+
+    .rich-text-block .media_wrap {
+      margin-block: 2.5rem 4rem;
+    }
+
+    .media_image,
+    .media_player {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .media_player {
+      object-fit: contain;
+    }
+
+    .media_video {
+      position: relative;
+    }
+
+    .media_caption {
+      margin-top: var(--space-2);
+      color: var(--ink-muted);
+      text-align: start;
+    }
+
+    /* Play and pause, offered only where the video was not started for the
+       visitor. */
+    .media_toggle {
+      display: none;
+      position: absolute;
+      inset-block-end: var(--space-3);
+      inset-inline-start: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border: 0;
+      border-radius: 0;
+      background-color: var(--accent-fill);
+      color: var(--on-color);
+      cursor: pointer;
+
+      @media (prefers-reduced-motion: reduce) {
+        display: block;
+      }
+    }
+
+    .media_toggle-pause,
+    .media_video[data-playing] .media_toggle-play {
+      display: none;
+    }
+
+    .media_video[data-playing] .media_toggle-pause {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  const start = () => {
+    document.querySelectorAll<HTMLElement>(".media_video").forEach((wrap) => {
+      const video = wrap.querySelector("video");
+      const button = wrap.querySelector("button");
+      if (!video || !button) return;
+
+      /* The poster only stands in for the proportions until the file's own
+         are known. */
+      const fit = () => {
+        if (video.videoWidth && video.videoHeight) {
+          video.style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+        }
+      };
+      video.addEventListener("loadedmetadata", fit);
+      fit();
+
+      const sync = () => wrap.toggleAttribute("data-playing", !video.paused);
+      video.addEventListener("play", sync);
+      video.addEventListener("pause", sync);
+      sync();
+
+      button.addEventListener("click", () => {
+        if (video.paused) void video.play();
+        else video.pause();
+      });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
+</script>
