@@ -1,0 +1,74 @@
+---
+/**
+ * A case study's Process or Impact: its label beside eight columns of rich
+ * text, with every image or video placed in that text lifted out to the full
+ * width of the page, the same size as the gallery and the lead media. The
+ * text either side of a media block carries on in its column.
+ */
+import Section from "@/components/Wrapper/Section.astro";
+import Eyebrow from "@/components/Typography/Eyebrow.astro";
+import Media from "@/components/Media/Media.astro";
+import PortableText from "@/components/Typography/PortableText.astro";
+import { splitStory } from "@/utils/media.ts";
+
+type Props = {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The section's label, "Process" or "Impact". */
+  label: string;
+  /** The rich text, as projected by `CASE_DETAIL_QUERY`. */
+  value: unknown[] | null | undefined;
+};
+
+const { render = true, label, value } = Astro.props;
+
+const segments = splitStory(value);
+const firstText = segments.findIndex((s) => s.kind === "text");
+/* Media before any text still sits under the label. */
+const labelAlone = firstText !== 0;
+---
+
+{
+  render && segments.length > 0 && (
+    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
+      {labelAlone && (
+        <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
+          <Eyebrow tag="h2" class="cell-story-label no-margin-bottom">{label}</Eyebrow>
+        </div>
+      )}
+      {segments.map((segment, i) =>
+        segment.kind === "text" ? (
+          <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
+            {i === firstText && !labelAlone && (
+              <Eyebrow tag="h2" class="cell-story-label">{label}</Eyebrow>
+            )}
+            <div class:list={["cell-story-body", i !== firstText || labelAlone ? "cell-story-body-cont" : null]}>
+              <PortableText value={segment.blocks} />
+            </div>
+          </div>
+        ) : (
+          <Media media={segment.media} class="case-story_media fade-in-bottom" />
+        ),
+      )}
+    </Section>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* The same space as between gallery images, so a caption never meets
+       the image after it. Set here because Media's own reset wins over the
+       export's margin utilities. */
+    .media_wrap.case-story_media {
+      margin-block-start: 5rem;
+
+      @media screen and (max-width: 767px) {
+        margin-block-start: 4rem;
+      }
+
+      @media screen and (max-width: 479px) {
+        margin-block-start: 2.5rem;
+      }
+    }
+  }
+</style>

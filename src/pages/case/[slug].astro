@@ -13,7 +13,7 @@ import SectionHeroSubpage from "@/components/SectionHeroSubpage.astro";
 import Section from "@/components/Wrapper/Section.astro";
 import Eyebrow from "@/components/Typography/Eyebrow.astro";
 import Media from "@/components/Media/Media.astro";
-import PortableText from "@/components/Typography/PortableText.astro";
+import CaseStory from "@/components/CaseStory.astro";
 import CtaContact from "@/components/ContentCtaContact.astro";
 import DeliverableItem from "@/components/Item/DeliverableItem.astro";
 import CaseCard from "@/components/Item/CaseCard.astro";
@@ -79,16 +79,7 @@ const gallery = (c.gallery ?? []).filter(hasMedia);
   </Section>
   )}
 
-  {c.process && (
-    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
-        <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
-          <Eyebrow tag="h2" class="cell-story-label">Process</Eyebrow>
-          <div class="cell-story-body">
-            <PortableText value={c.process} />
-          </div>
-        </div>
-  </Section>
-  )}
+  <CaseStory label="Process" value={c.process} />
 
   {gallery.length > 0 && (
     <Section paddingTop="none" gap="0">
@@ -104,16 +95,7 @@ const gallery = (c.gallery ?? []).filter(hasMedia);
   </Section>
   )}
 
-  {c.impact && (
-    <Section paddingTop="none" paddingBottom="none" class="margin-bottom-120" gap="0">
-        <div class="w-layout-grid _12-column-grid margin-top-80 fade-in-bottom">
-          <Eyebrow tag="h2" class="cell-story-label">Impact</Eyebrow>
-          <div class="cell-story-body">
-            <PortableText value={c.impact} />
-          </div>
-        </div>
-  </Section>
-  )}
+  <CaseStory label="Impact" value={c.impact} />
 
   {c.next && (
     <Section paddingTop="none" gap="0">

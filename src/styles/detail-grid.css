@@ -52,6 +52,12 @@
     grid-column: span 8;
   }
 
+  /* Text that resumes after a full-width image or video, with no label
+     beside it, keeps to the same eight columns. */
+  .cell-story-body-cont {
+    grid-column: 4 / span 8;
+  }
+
   /* Next case / related cases. */
   .cell-next-lead {
     grid-column: span 8;

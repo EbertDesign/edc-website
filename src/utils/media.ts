@@ -48,3 +48,39 @@ export const posterFor = (poster: Poster): { url?: string; ratio?: string } => {
     ratio: width && height ? `${width} / ${height}` : undefined,
   };
 };
+
+type StoryNode = { _type?: string; _key?: string; [key: string]: unknown };
+
+/** A run of rich text, or one image or video lifted out of it. */
+export type StorySegment =
+  | { kind: "text"; blocks: StoryNode[] }
+  | { kind: "media"; key?: string; media: NonNullable<Parameters<typeof hasMedia>[0]> & Record<string, unknown> };
+
+/**
+ * Splits a case study's rich text at each image or video, so the text can sit
+ * in its column beside the label while the media runs the full width of the
+ * page, the same as the gallery and the lead media. An older bare `image`
+ * block is reshaped into a `media` one; an empty media block is dropped.
+ */
+export const splitStory = (value: unknown[] | null | undefined): StorySegment[] => {
+  const segments: StorySegment[] = [];
+  for (const node of (value ?? []) as StoryNode[]) {
+    if (node._type === "media" || node._type === "image") {
+      const media =
+        node._type === "image"
+          ? {
+              mediaType: "image",
+              alt: (node.alt as string | null) ?? null,
+              caption: (node.caption as string | null) ?? null,
+              image: { asset: node.asset, alt: node.alt, hotspot: node.hotspot, crop: node.crop },
+            }
+          : node;
+      if (hasMedia(media as never)) segments.push({ kind: "media", key: node._key, media: media as never });
+      continue;
+    }
+    const last = segments.at(-1);
+    if (last?.kind === "text") last.blocks.push(node);
+    else segments.push({ kind: "text", blocks: [node] });
+  }
+  return segments;
+};

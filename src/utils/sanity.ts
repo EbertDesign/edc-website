@@ -90,8 +90,8 @@ export const CASE_DETAIL_QUERY = defineQuery(/* groq */ `
     heroMedia { ${mediaFields} },
     leadMedia { ${mediaFields} },
     secondaryMedia { ${mediaFields} },
-    process[]{ ${richTextFields} },
-    impact[]{ ${richTextFields} },
+    process[]{ ${richTextFields}, _type == "image" => { ${imageFields}, caption } },
+    impact[]{ ${richTextFields}, _type == "image" => { ${imageFields}, caption } },
     gallery[]{
       _key,
       _type == "media" => { ${mediaFields} },
