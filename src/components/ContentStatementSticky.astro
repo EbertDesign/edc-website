@@ -5,7 +5,11 @@
  * `sticky-visual`), closing on the statement itself, set large across the
  * full width.
  *
- * The photograph is from Ebert Tree Service. The closing line fades up through `Utility/Reveal`.
+ * The photograph is Jeff Ebert at an Ebert Tree Service job. Hovering it
+ * glitches in Zach at the B Corp Champions Retreat, the two generations in
+ * the same spot in the frame, and the caption under it, a Signal readout,
+ * erases and types out the new line like an old terminal. Touch toggles the
+ * pair with a tap. The closing line fades up through `Utility/Reveal`.
  */
 import type { HTMLAttributes } from "astro/types";
 import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
@@ -52,11 +56,25 @@ const { render = true, class: className, ...rest } = Astro.props;
             Today we help nonprofits and purpose-driven brands build what holds the work up: clear strategy, a strong identity and modern systems that keep running long after we pack up. Our job isn't done when we leave. It's done when what we leave keeps growing.
           </Paragraph>
         </div>
-        <Img
-          slot="column2"
-          src="/images/about/ebert-tree-storm-cleanup-p-1600.jpg"
-          alt="An Ebert Tree Service worker in a hard hat and chaps, chainsaw resting on a storm-felled tree"
-        />
+        <figure slot="column2" class="statement-sticky_figure" data-heritage-swap>
+          <div class="statement-sticky_frame">
+            <Img
+              src="/images/about/ebert-tree-storm-cleanup-p-1600.jpg"
+              alt="Jeff Ebert of Ebert Tree Service in a hard hat and chaps, chainsaw resting on a storm-felled tree"
+            />
+            <Img
+              src="/images/about/b-corp-champions-retreat-square.jpg"
+              alt="Zach Ebert in a green suit in front of the Restore banner at the B Corp Champions Retreat 2024"
+              class="statement-sticky_swap"
+            />
+          </div>
+          <figcaption class="statement-sticky_caption" data-theme="signal">
+            <span class="statement-sticky_prompt" aria-hidden="true">&gt;</span>
+            <span class="statement-sticky_line" data-caption="rest">Jeff Ebert, Ebert Tree Service, North Canton, Ohio</span>
+            <span class="statement-sticky_line" data-caption="swap" hidden>Zach Ebert, B Corp Champions Retreat 2024</span>
+            <span class="statement-sticky_cursor" aria-hidden="true"></span>
+          </figcaption>
+        </figure>
       </ContentWrapper>
       <Paragraph
         variant="display-xl"
@@ -92,9 +110,165 @@ const { render = true, class: className, ...rest } = Astro.props;
       border-radius: 0;
     }
 
+    /* Full width, set rather than left to content: the stacked photos are
+       out of flow, so otherwise the caption would size the figure and it
+       would shrink as the line erases. */
+    .statement-sticky_figure {
+      display: grid;
+      width: 100%;
+      margin: 0;
+    }
+
+    /* Both photographs stacked in one square, the retreat on top and hidden
+       until the swap. Capped so frame and caption still fit the sticky
+       column on a short screen; the photos crop rather than overflow. */
+    .statement-sticky_frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: calc(
+        100svh - var(--nav-height) - var(--site-margin) * 2 - 3.5rem
+      );
+      overflow: clip;
+
+      & > .image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    /* The journal's glitch (keyframes in `base.css`). `data-glitched` is set
+       on the first swap, so the out animation cannot play on page load. */
+    .statement-sticky_swap {
+      opacity: 0;
+    }
+
+    [data-heritage-swap][data-state="swap"] .statement-sticky_swap {
+      opacity: 1;
+      animation: glitch-in 440ms steps(1, end) both;
+    }
+
+    [data-heritage-swap][data-glitched]:not([data-state="swap"])
+      .statement-sticky_swap {
+      animation: glitch-out 280ms steps(1, end) both;
+    }
+
+    /* A Signal readout under the photo: green only ever sits on black. */
+    .statement-sticky_caption {
+      padding: var(--space-3) var(--space-4);
+      background-color: var(--ground);
+      color: var(--system);
+      font-family: var(--font-pixel);
+      font-size: var(--label-md);
+      line-height: var(--label-md-line-height);
+      text-align: start;
+      text-transform: uppercase;
+    }
+
+    /* Inline, so the cursor follows the last character when a line wraps. */
+    .statement-sticky_prompt {
+      margin-right: 1ch;
+    }
+
+    .statement-sticky_line[hidden] {
+      display: none;
+    }
+
+    .statement-sticky_cursor {
+      display: inline-block;
+      width: 0.6em;
+      height: 1em;
+      margin-left: 0.25ch;
+      vertical-align: -0.15em;
+      background-color: currentColor;
+      animation: statement-sticky-blink 1s steps(1, end) infinite;
+    }
+
+    @keyframes statement-sticky-blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
     .statement-sticky_closing {
       margin: 0;
       color: var(--ink);
     }
   }
 </style>
+
+<script>
+  // Swaps the heritage photo on hover (a tap on touch) and retypes its
+  // caption: the old line erased a character at a time, the new one typed
+  // out. Both lines are in the markup; this only shows one and replays it.
+  const ERASE_MS = 14;
+  const TYPE_MS = 38;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const init = (figure: HTMLElement) => {
+    if (figure.dataset.ready) return;
+    figure.dataset.ready = "";
+    const lines = {
+      rest: figure.querySelector<HTMLElement>('[data-caption="rest"]')!,
+      swap: figure.querySelector<HTMLElement>('[data-caption="swap"]')!,
+    };
+    const text = { rest: lines.rest.textContent ?? "", swap: lines.swap.textContent ?? "" };
+    let state: "rest" | "swap" = "rest";
+    let timer = 0;
+
+    const run = (steps: Array<() => void>, delay: number, done?: () => void) => {
+      const next = () => {
+        const step = steps.shift();
+        if (!step) return done?.();
+        step();
+        timer = window.setTimeout(next, delay);
+      };
+      next();
+    };
+
+    const set = (to: "rest" | "swap") => {
+      if (to === state) return;
+      const from = state;
+      state = to;
+      figure.dataset.state = to;
+      figure.dataset.glitched = "";
+      window.clearTimeout(timer);
+
+      const out = lines[from];
+      const into = lines[to];
+      if (reduced.matches) {
+        out.hidden = true;
+        out.textContent = text[from];
+        into.textContent = text[to];
+        into.hidden = false;
+        return;
+      }
+      const erase = Array.from({ length: out.textContent!.length }, () => () => {
+        out.textContent = out.textContent!.slice(0, -1);
+      });
+      run(erase, ERASE_MS, () => {
+        out.hidden = true;
+        out.textContent = text[from];
+        into.textContent = "";
+        into.hidden = false;
+        const type = Array.from(text[to], (_, i) => () => {
+          into.textContent = text[to].slice(0, i + 1);
+        });
+        run(type, TYPE_MS);
+      });
+    };
+
+    let touch = false;
+    figure.addEventListener("pointerdown", (e) => (touch = e.pointerType === "touch"));
+    figure.addEventListener("pointerenter", (e) => e.pointerType !== "touch" && set("swap"));
+    figure.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && set("rest"));
+    figure.addEventListener("click", () => touch && set(state === "rest" ? "swap" : "rest"));
+  };
+
+  const start = () => document.querySelectorAll<HTMLElement>("[data-heritage-swap]").forEach(init);
+  start();
+  document.addEventListener("astro:page-load", start);
+</script>
