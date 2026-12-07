@@ -113,6 +113,19 @@ const arrow = `<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/200
 
 <script>
   import "@/scripts/hero-ascii.ts";
+
+  /* The cue glides down to the next section rather than jumping to it: the
+     link keeps its `href` so it still works without JS, but the click is
+     taken over so the page scrolls smoothly and the URL keeps no hash.
+     Reduced motion gets the same move, instantly. */
+  const cue = document.querySelector<HTMLAnchorElement>(".hero-intro_cue");
+  cue?.addEventListener("click", (event) => {
+    const target = document.querySelector<HTMLElement>(cue.hash);
+    if (!target) return;
+    event.preventDefault();
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  });
 </script>
 
 <style is:global>
