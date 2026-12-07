@@ -214,7 +214,8 @@ scale up unchanged. The brief's names are available as utilities too —
   below even the 3:1 large-text minimum in [Accessibility](#accessibility).
 - The **nav link hover and current-page link** are safety-orange as *text*
   on every page, which on the dark pages also puts orange on black. Decided
-  2026-11-30. Resting links are `--ink-muted` mixed 40% towards `--black`,
+  2026-11-30, for contrast: the homepage hero's animation is signal-green
+  pixel art behind the bar, and a green hover would vanish into it. Resting links are `--ink-muted` mixed 40% towards `--black`,
   which on the black ground is about 3.2:1 — below the 4.5:1 minimum in
   [Accessibility](#accessibility), chosen knowingly the same day. Where the bar sits over a photograph
   (`Nav`'s `onPhoto`, used on About, 62rem and up) resting links are
@@ -294,8 +295,8 @@ anywhere else.
 
 **The logo is the one exception to one-accent-per-mode** (decided
 2026-11-18): its symbol is safety-orange in both modes, including on black.
-Nothing else borrows that exception. (The approach step numbers are a
-separate exception, to "orange is never text" — see Color jobs.)
+Nothing else borrows that exception. (The approach step numbers and the nav
+links are separate exceptions, to "orange is never text" — see Color jobs.)
 
 ## Implementation notes
 

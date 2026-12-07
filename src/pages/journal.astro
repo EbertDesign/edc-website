@@ -36,7 +36,7 @@ const posts = await sanityClient.fetch(POSTS_LIST_QUERY);
           <div role="list" class="journal-list w-dyn-items">
             {posts.map((p) => (
               <div role="listitem" class="w-dyn-item">
-                <a href={`/post/${p.slug}`} class="journal-post-container fade-in-bottom w-inline-block">
+                <a href={`/post/${p.slug}`} class="journal-post-container fade-in-bottom w-inline-block" data-cursor="label" data-cursor-label="Read">
                   <div class="journal-post-heading-container">
                     <h2 class="journal-post_title">{p.title}</h2>
                     <p class="margin-top-16 light-grey-text text-style-label">{p.topic}</p>

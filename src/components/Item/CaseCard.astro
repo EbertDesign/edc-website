@@ -61,6 +61,7 @@ const { render = true, case: c, variant = "subpage" } = Astro.props;
       <a
         href={`/case/${c.slug}`}
         class:list={["case-wrapper", "w-inline-block", variant === "subpage" && "fade-in-bottom"]}
+        data-cursor="bracket"
       >
         <div class="project-thumbnail-wrapper">
           <SanityImg

@@ -1,0 +1,628 @@
+---
+/**
+ * The site cursor: a small square that follows the pointer, and a larger
+ * square that trails it.
+ *
+ * The **dot** is outlined at rest and fills over anything clickable. It takes
+ * the colour of the section under the pointer — `--accent-fill`, so orange
+ * on paper and signal-green on black — read off that section rather than
+ * named here, so it never puts green on paper.
+ *
+ * The **trail** lags behind the dot and stretches along the direction of
+ * travel. It changes with what is under it:
+ *
+ * - a link or button: snaps around it and frames it, like an annotation box
+ * - `data-cursor="label"`: becomes a filled tag reading `data-cursor-label`
+ *   (the journal list uses `Read`)
+ * - `data-cursor="bracket"`: grows to the element and drops its outline for
+ *   four corner brackets around it (`CaseCard`, whose own `View` square still
+ *   follows the pointer inside)
+ * - `data-cursor="own"`: hides, for things that draw their own pointer mark
+ * - a photo or video, or `data-cursor="media"`: a signal-green annotation
+ *   box with a coordinate readout — the brand's signal overlay on field
+ *   imagery, the one place green is legal over paper
+ * - a canvas (the growth tree, the hero art): the same box, in the section's
+ *   accent with an ink readout, the way the tree draws its own tracking
+ *   boxes. It is artwork, not a photo, so green over paper is not legal on
+ *   it, and the readout is ink because orange is never text
+ * - a text field, or `data-cursor="text"`: both squares hide and the
+ *   native text caret comes back
+ * - `data-cursor="off"`: both hide
+ *
+ * Primary buttons (`.button_wrap`, not the `span` kind inside a card) and
+ * anything with `data-cursor-magnetic` lean up to 6px toward the pointer.
+ *
+ * It only runs with a fine, hovering pointer — touch keeps its own
+ * behaviour — and the native cursor is hidden only once the script is
+ * running, so a failed script leaves the normal cursor in place. Under
+ * `prefers-reduced-motion` the dot stays and still fills, but the trail and
+ * the magnetic pull are switched off. While a modal dialog is open the
+ * native cursor returns, since the dialog paints above everything else.
+ *
+ * Rendered once, by `BaseLayout`.
+ */
+---
+
+<div class="cursor" aria-hidden="true">
+  <div class="cursor_trail">
+    <span class="cursor_label"></span>
+    <span class="cursor_corner" data-corner="tl"></span>
+    <span class="cursor_corner" data-corner="tr"></span>
+    <span class="cursor_corner" data-corner="bl"></span>
+    <span class="cursor_corner" data-corner="br"></span>
+  </div>
+  <div class="cursor_dot"></div>
+</div>
+
+<style is:global>
+  /* In `base`, the first layer, because an `!important` in an earlier layer
+     beats one in a later layer — and the `webflow` layer sets its own. */
+  @layer base {
+    html[data-custom-cursor],
+    html[data-custom-cursor] * {
+      cursor: none !important;
+    }
+
+    html[data-custom-cursor]
+      :is(
+        input:not(
+            [type="checkbox"],
+            [type="radio"],
+            [type="range"],
+            [type="button"],
+            [type="submit"],
+            [type="reset"],
+            [type="file"],
+            [type="color"],
+            [type="image"]
+          ),
+        textarea,
+        [contenteditable]:not([contenteditable="false"])
+      ) {
+      cursor: text !important;
+    }
+  }
+
+  @layer components {
+    .cursor {
+      /* Set by the script from the section under the pointer. */
+      --_c: var(--_cursor-accent, var(--accent-fill));
+      --_ground: var(--_cursor-ground, var(--ground));
+      --_ink: var(--_cursor-ink, var(--ink));
+
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 150ms var(--hover-ease);
+    }
+
+    html[data-custom-cursor] .cursor {
+      display: block;
+    }
+
+    .cursor[data-visible] {
+      opacity: 1;
+    }
+
+    .cursor_dot,
+    .cursor_trail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+    }
+
+    .cursor_dot {
+      width: 0.75rem;
+      height: 0.75rem;
+      border: calc(var(--border-width) * 1.5) solid var(--_c);
+      transition:
+        background-color 120ms var(--hover-ease),
+        scale 120ms var(--hover-ease),
+        opacity 120ms var(--hover-ease);
+    }
+
+    /* A ground-coloured ring keeps the filled dot visible over a control
+       that has itself just filled with the accent. Flat: a line, not a
+       shadow. */
+    .cursor[data-filled] .cursor_dot {
+      background-color: var(--_c);
+      outline: var(--border-width) solid var(--_ground);
+    }
+
+    .cursor[data-pressed] .cursor_dot {
+      scale: 0.75;
+    }
+
+    .cursor_trail {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* Sized by the script every frame. */
+      width: 0;
+      height: 0;
+      border: var(--border-width) solid var(--_c);
+      transform-origin: center;
+      transition:
+        opacity 150ms var(--hover-ease),
+        background-color 150ms var(--hover-ease),
+        border-color 150ms var(--hover-ease);
+    }
+
+    /* Corner brackets. They sit over the outline's own corners, hidden,
+       and are what is left when the outline fades in bracket mode — so the
+       square reads as opening out into brackets. */
+    .cursor_corner {
+      --_arm: 1rem;
+      --_line: calc(var(--border-width) * 1.5);
+      position: absolute;
+      width: var(--_arm);
+      height: var(--_arm);
+      border: 0 solid var(--_c);
+      opacity: 0;
+      transition: opacity 150ms var(--hover-ease);
+
+      &[data-corner^="t"] {
+        top: calc(var(--border-width) * -1);
+        border-top-width: var(--_line);
+      }
+      &[data-corner^="b"] {
+        bottom: calc(var(--border-width) * -1);
+        border-bottom-width: var(--_line);
+      }
+      &[data-corner$="l"] {
+        left: calc(var(--border-width) * -1);
+        border-left-width: var(--_line);
+      }
+      &[data-corner$="r"] {
+        right: calc(var(--border-width) * -1);
+        border-right-width: var(--_line);
+      }
+    }
+
+    .cursor[data-mode="bracket"] {
+      .cursor_trail {
+        border-color: transparent;
+      }
+      .cursor_corner {
+        opacity: 1;
+      }
+    }
+
+    .cursor_label {
+      display: none;
+      font-family: var(--font-pixel);
+      font-size: var(--label);
+      line-height: var(--label-line-height);
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* A filled tag with an on-color label. */
+    .cursor[data-mode="label"] {
+      .cursor_trail {
+        background-color: var(--_c);
+      }
+      .cursor_label {
+        display: block;
+        padding: 0.375rem 0.5rem;
+        color: var(--on-color);
+      }
+    }
+
+    /* An annotation box with a readout of where the pointer sits inside
+       it. Over artwork it is the section's accent with an ink readout,
+       since orange is never text. */
+    .cursor[data-mode="media"] .cursor_label {
+      display: block;
+      position: absolute;
+      top: 100%;
+      left: calc(var(--border-width) * -1);
+      margin-top: 0.25rem;
+      color: var(--_ink);
+    }
+
+    /* Over a photo or video it is the signal overlay proper: green box,
+       green readout. Green over imagery is the brand's one green-on-Field
+       exception. */
+    .cursor[data-mode="media"][data-media="photo"] {
+      --_c: var(--signal-green);
+      .cursor_label {
+        color: var(--_c);
+      }
+    }
+
+    .cursor:is([data-mode="own"], [data-mode="text"], [data-mode="off"])
+      .cursor_trail,
+    .cursor[data-reduced] .cursor_trail {
+      opacity: 0;
+    }
+
+    .cursor:is([data-mode="text"], [data-mode="off"]) .cursor_dot,
+    .cursor[data-mode="label"] .cursor_dot {
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const cursor = document.querySelector<HTMLElement>(".cursor");
+  const fine = matchMedia("(hover: hover) and (pointer: fine)");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  type Mode =
+    | "default"
+    | "snap"
+    | "bracket"
+    | "label"
+    | "media"
+    | "own"
+    | "text"
+    | "off";
+
+  const TEXT_FIELD =
+    'input:not([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="image"]), textarea, [contenteditable]:not([contenteditable="false"])';
+  const CLICKABLE =
+    'a[href], button:not(:disabled), [role="button"], [role="tab"], [role="link"], summary, select, label, input:is([type="checkbox"],[type="radio"],[type="range"],[type="button"],[type="submit"],[type="reset"],[type="file"],[type="color"],[type="image"]), [data-cursor-clickable]';
+  const MAGNETIC = "a.button_wrap, button.button_wrap, [data-cursor-magnetic]";
+  const MEDIA = "img, video, canvas, picture";
+
+  /* Sizes, in px: the trail at rest and over a control too big to frame. */
+  const REST = 36;
+  const FILLED_REST = 28;
+  const SNAP_PAD = 6;
+  const BRACKET_PAD = 10;
+  const MEDIA_BOX = 64;
+  const MIN_MEDIA = 160;
+  const MAGNET_MAX = 6;
+
+  if (cursor) {
+    const dot = cursor.querySelector<HTMLElement>(".cursor_dot")!;
+    const trail = cursor.querySelector<HTMLElement>(".cursor_trail")!;
+    const label = cursor.querySelector<HTMLElement>(".cursor_label")!;
+
+    let enabled = false;
+    let frame = 0;
+    let last = 0;
+
+    // Pointer, and the trail's current and target box (centre and size).
+    let px = -100;
+    let py = -100;
+    let x = -100;
+    let y = -100;
+    let w = REST;
+    let h = REST;
+    let seen = false;
+
+    let hovered: Element | null = null; // the element the pointer is over
+    let moved = false;
+    let mode: Mode = "default";
+    let target: Element | null = null; // what the mode is about
+    let labelText = "";
+
+    // Magnetic elements, current offset and whether they are still held.
+    const magnets = new Map<HTMLElement, { x: number; y: number; held: boolean }>();
+    let magnet: HTMLElement | null = null;
+
+    /* The box to frame. A control with a surface of its own (a fill, a
+       border, the button's pill) is framed whole; a bare link is framed
+       around its content, so padding added for a bigger hit area — the
+       nav's links are 100px tall — does not inflate the frame. */
+    const range = document.createRange();
+    const surfaces = new WeakMap<Element, boolean>();
+    const frameRect = (el: Element) => {
+      const box = el.getBoundingClientRect();
+      let surfaced = surfaces.get(el);
+      if (surfaced === undefined) {
+        const style = getComputedStyle(el);
+        surfaced =
+          el.classList.contains("button_wrap") ||
+          style.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+          parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth) > 0;
+        surfaces.set(el, surfaced);
+      }
+      if (surfaced) return box;
+      range.selectNodeContents(el);
+      const inner = range.getBoundingClientRect();
+      return inner.width && inner.height ? inner : box;
+    };
+
+    /* The photo, video or canvas under the pointer. Not only `closest`:
+       media often sits under a transparent overlay, or is not hit-testable
+       at all (the homepage's expanding lead image), so the hovered element
+       is searched for a large one whose box holds the pointer. */
+    const mediaUnder = (el: Element): Element | null => {
+      const own = el.closest(MEDIA);
+      // Under a layout grid laid over a hero, the media is a sibling, not
+      // a child, so look down the stack under the pointer first.
+      const stacked = own
+        ? null
+        : document
+            .elementsFromPoint(px, py)
+            .slice(0, 6)
+            .find((e) => e.matches(MEDIA) && !e.closest(CLICKABLE));
+      const found = own
+        ? [own]
+        : stacked
+          ? [stacked]
+          : el === document.body || el === root
+            ? []
+            : el.querySelectorAll(MEDIA);
+      for (const m of found) {
+        const r = m.getBoundingClientRect();
+        if (
+          r.width >= MIN_MEDIA &&
+          r.height >= MIN_MEDIA &&
+          px >= r.left &&
+          px <= r.right &&
+          py >= r.top &&
+          py <= r.bottom
+        )
+          return m;
+      }
+      return null;
+    };
+
+    const set = (name: string, on: boolean) =>
+      on ? cursor.setAttribute(name, "") : cursor.removeAttribute(name);
+
+    /** Work out what the pointer is over and what the cursor should do. */
+    const resolve = (el: Element | null) => {
+      if (!el || el === root) return;
+      hovered = el;
+
+      // A modal paints in the top layer, above this. Hand back the native
+      // cursor until it closes.
+      if (document.querySelector(":modal")) {
+        root.removeAttribute("data-custom-cursor");
+        return;
+      }
+      if (enabled) root.setAttribute("data-custom-cursor", "");
+
+      // Colours of the section under the pointer. Custom properties compute
+      // with their `var()`s substituted, so this is the resolved colour.
+      const style = getComputedStyle(el);
+      cursor.style.setProperty("--_cursor-accent", style.getPropertyValue("--accent-fill"));
+      cursor.style.setProperty("--_cursor-ground", style.getPropertyValue("--ground"));
+      cursor.style.setProperty("--_cursor-ink", style.getPropertyValue("--ink"));
+
+      const tagged = el.closest<HTMLElement>("[data-cursor]");
+      const clickable = el.closest(CLICKABLE);
+      let next: Mode = "default";
+      let about: Element | null = null;
+
+      if (el.tagName === "IFRAME") next = "off";
+      else if (el.closest(TEXT_FIELD)) next = "text";
+      else if (tagged) {
+        next = (tagged.dataset.cursor as Mode) || "default";
+        about = tagged;
+        labelText = tagged.dataset.cursorLabel ?? "";
+      } else if (clickable) {
+        const r = clickable.getBoundingClientRect();
+        const framable = r.width < innerWidth * 0.6 && r.height < innerHeight * 0.5;
+        next = framable ? "snap" : "default";
+        about = clickable;
+      } else {
+        const media = mediaUnder(el);
+        if (media) {
+          next = "media";
+          about = media;
+          cursor.dataset.media = media.matches("img, video, picture") ? "photo" : "art";
+        }
+      }
+
+      mode = next;
+      target = about;
+      cursor.dataset.mode = mode;
+      set("data-filled", !!clickable || (tagged != null && next !== "media"));
+      if (mode === "label") label.textContent = labelText;
+
+      // Magnetic pull, never under reduced motion.
+      const m = reduced.matches ? null : el.closest<HTMLElement>(MAGNETIC);
+      if (m !== magnet) {
+        if (magnet) magnets.get(magnet)!.held = false;
+        if (m && !magnets.has(m)) magnets.set(m, { x: 0, y: 0, held: true });
+        else if (m) magnets.get(m)!.held = true;
+        magnet = m;
+      }
+      kick();
+    };
+
+    const tick = (now: number) => {
+      frame = 0;
+      const dt = Math.min((now - (last || now)) / 1000, 0.05) || 1 / 60;
+      last = now;
+      let moving = false;
+
+      // Moving within one element can still cross onto or off a photo
+      // inside it, which fires no `pointerover`.
+      if (moved && hovered && (mode === "default" || mode === "media")) {
+        const media = mediaUnder(hovered);
+        if (media !== (mode === "media" ? target : null)) resolve(hovered);
+      }
+      moved = false;
+
+      // Dot: exactly on the pointer.
+      dot.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, -50%)`;
+
+      // Trail target.
+      let tx = px;
+      let ty = py;
+      let tw = REST;
+      let th = REST;
+      let rate = 14;
+      if ((mode === "snap" || mode === "bracket") && target) {
+        // Brackets go round the card's own box: its thumbnail scales up
+        // inside on hover, which would push a content box out past it.
+        const r = mode === "bracket" ? target.getBoundingClientRect() : frameRect(target);
+        const pad = mode === "bracket" ? BRACKET_PAD : SNAP_PAD;
+        tx = r.left + r.width / 2;
+        ty = r.top + r.height / 2;
+        tw = r.width + pad * 2;
+        th = r.height + pad * 2;
+        rate = 18;
+      } else if (mode === "label") {
+        tw = label.offsetWidth + 2;
+        th = label.offsetHeight + 2;
+        // Sit the tag just below and right of the pointer.
+        tx = px + tw / 2 + 4;
+        ty = py + th / 2 + 4;
+        rate = 18;
+      } else if (mode === "media" && target) {
+        tw = th = MEDIA_BOX;
+        const r = target.getBoundingClientRect();
+        const lx = String(Math.round(px - r.left)).padStart(3, "0");
+        const ly = String(Math.round(py - r.top)).padStart(3, "0");
+        label.textContent = `X ${lx} Y ${ly}`;
+      } else if (cursor.hasAttribute("data-filled")) {
+        tw = th = FILLED_REST;
+      }
+
+      const a = 1 - Math.exp(-rate * dt);
+      const sa = 1 - Math.exp(-16 * dt);
+      const ox = x;
+      const oy = y;
+      x += (tx - x) * a;
+      y += (ty - y) * a;
+      w += (tw - w) * sa;
+      h += (th - h) * sa;
+
+      // Stretch along the direction of travel, at rest only.
+      const vx = (x - ox) / dt;
+      const vy = (y - oy) / dt;
+      const speed = Math.hypot(vx, vy);
+      const s = mode === "default" ? Math.min(speed / 4000, 0.45) : 0;
+      const angle = Math.atan2(vy, vx);
+
+      trail.style.width = `${w}px`;
+      trail.style.height = `${h}px`;
+      trail.style.transform =
+        `translate3d(${x - w / 2}px, ${y - h / 2}px, 0)` +
+        (s > 0.005
+          ? ` rotate(${angle}rad) scale(${1 + s}, ${1 - s * 0.5}) rotate(${-angle}rad)`
+          : "");
+
+      if (
+        Math.abs(tx - x) > 0.1 ||
+        Math.abs(ty - y) > 0.1 ||
+        Math.abs(tw - w) > 0.1 ||
+        Math.abs(th - h) > 0.1
+      )
+        moving = true;
+
+      // Magnets.
+      for (const [el, m] of magnets) {
+        let mx = 0;
+        let my = 0;
+        if (m.held) {
+          const r = el.getBoundingClientRect();
+          const cx = r.left - m.x + r.width / 2;
+          const cy = r.top - m.y + r.height / 2;
+          mx = Math.max(-MAGNET_MAX, Math.min(MAGNET_MAX, (px - cx) * 0.15));
+          my = Math.max(-MAGNET_MAX, Math.min(MAGNET_MAX, (py - cy) * 0.15));
+        }
+        const ma = 1 - Math.exp(-10 * dt);
+        m.x += (mx - m.x) * ma;
+        m.y += (my - m.y) * ma;
+        if (!m.held && Math.abs(m.x) < 0.05 && Math.abs(m.y) < 0.05) {
+          el.style.removeProperty("translate");
+          magnets.delete(el);
+          continue;
+        }
+        el.style.translate = `${m.x.toFixed(2)}px ${m.y.toFixed(2)}px`;
+        moving = true;
+      }
+
+      if (moving || mode === "media") kick();
+      else last = 0;
+    };
+
+    function kick() {
+      if (!frame && enabled) frame = requestAnimationFrame(tick);
+    }
+
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      px = e.clientX;
+      py = e.clientY;
+      moved = true;
+      if (!seen) {
+        // Start the trail on the pointer rather than flying in from a corner.
+        x = px;
+        y = py;
+        seen = true;
+      }
+      set("data-visible", true);
+      kick();
+    };
+
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      px = e.clientX;
+      py = e.clientY;
+      resolve(e.target as Element);
+    };
+
+    // The page moves under a still pointer, so look again on scroll.
+    let scrollQueued = false;
+    const onScroll = () => {
+      if (scrollQueued || !seen) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        resolve(document.elementFromPoint(px, py));
+      });
+    };
+
+    const onLeave = (e: MouseEvent) => {
+      if (!e.relatedTarget) set("data-visible", false);
+    };
+    const onDown = () => set("data-pressed", true);
+    const onUp = () => set("data-pressed", false);
+
+    const syncReduced = () => set("data-reduced", reduced.matches);
+
+    const enable = () => {
+      if (enabled) return;
+      enabled = true;
+      root.setAttribute("data-custom-cursor", "");
+      addEventListener("pointermove", onMove, { passive: true });
+      addEventListener("pointerover", onOver, { passive: true });
+      addEventListener("pointerdown", onDown, { passive: true });
+      addEventListener("pointerup", onUp, { passive: true });
+      addEventListener("scroll", onScroll, { passive: true, capture: true });
+      document.addEventListener("mouseout", onLeave);
+    };
+
+    const disable = () => {
+      if (!enabled) return;
+      enabled = false;
+      root.removeAttribute("data-custom-cursor");
+      removeEventListener("pointermove", onMove);
+      removeEventListener("pointerover", onOver);
+      removeEventListener("pointerdown", onDown);
+      removeEventListener("pointerup", onUp);
+      removeEventListener("scroll", onScroll, { capture: true });
+      document.removeEventListener("mouseout", onLeave);
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      for (const el of magnets.keys()) el.style.removeProperty("translate");
+      magnets.clear();
+      magnet = null;
+      seen = false;
+      set("data-visible", false);
+    };
+
+    const sync = () => (fine.matches ? enable() : disable());
+    fine.addEventListener("change", sync);
+    reduced.addEventListener("change", syncReduced);
+    syncReduced();
+    sync();
+  }
+</script>

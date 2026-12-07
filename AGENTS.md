@@ -52,9 +52,11 @@ The short version:
   (fills) or `--system` (data, states, links) rather than naming a hue.
 - Orange is only ever a fill or graphic mark, never text; text on it is
   `--on-color`. Green appears only on black or as annotations over photos,
-  never on paper. On paper, text is `--ink` or `--ink-muted` only. Two
-  documented exceptions, nothing else: the logo's orange symbol, and the
-  homepage approach step numbers (orange text on paper).
+  never on paper. On paper, text is `--ink` or `--ink-muted` only. Three
+  documented exceptions, nothing else: the logo's orange symbol, the
+  homepage approach step numbers (orange text on paper), and the nav links'
+  hover and current-page state (orange text on every ground, for contrast
+  against the green home hero animation).
 - Flat: no shadows or glows. The gradients still in the tree are a documented
   exception — don't strip them, don't add more.
 - Departure Mono is set only at 11px, 16px or 22px (`--label`,
