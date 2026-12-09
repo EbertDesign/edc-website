@@ -79,6 +79,13 @@ export const CASES_LIST_QUERY = defineQuery(/* groq */ `
   }
 `);
 
+/** The homepage's cases: those ticked "Featured" in the Studio, newest first. */
+export const HOME_CASES_QUERY = defineQuery(/* groq */ `
+  *[_type == "caseStudy" && featured == true && defined(slug.current)] | order(publishedAt desc) {
+    ${caseCardFields}
+  }
+`);
+
 export const CASE_SLUGS_QUERY = defineQuery(/* groq */ `
   *[_type == "caseStudy" && defined(slug.current)]{ "slug": slug.current }
 `);

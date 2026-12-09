@@ -7,7 +7,7 @@ import {requireMedia} from './media'
  *
  * Six exist in the export; three are drafts and were imported as drafts, so
  * they are here to finish rather than lost. `featured` is the export's
- * "Featured Project?" flag, which no page currently reads.
+ * "Featured Project?" flag; it decides which cases the homepage shows.
  */
 export const caseStudy = defineType({
   name: 'caseStudy',
@@ -71,7 +71,13 @@ export const caseStudy = defineType({
       of: [defineArrayMember({type: 'reference', to: [{type: 'deliverable'}]})],
       group: 'summary',
     }),
-    defineField({name: 'featured', type: 'boolean', initialValue: false, group: 'summary'}),
+    defineField({
+      name: 'featured',
+      type: 'boolean',
+      initialValue: false,
+      group: 'summary',
+      description: 'Show this case on the homepage.',
+    }),
     defineField({
       name: 'publishedAt',
       type: 'datetime',

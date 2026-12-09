@@ -25,7 +25,7 @@ import Heading from "@/components/Typography/Heading.astro";
 import Icon from "@/components/Media/Icon.astro";
 import Img from "@/components/Media/Img.astro";
 import logo_icon from "@/assets/logo/logo-icon.svg";
-import { sanityClient, CASES_LIST_QUERY, SERVICES_LIST_QUERY } from "@/utils/sanity.ts";
+import { sanityClient, HOME_CASES_QUERY, SERVICES_LIST_QUERY } from "@/utils/sanity.ts";
 
 /**
  * Client logos for the "Trusted by" marquee: every image in
@@ -53,7 +53,7 @@ const clientLogos = Object.entries(
   }));
 
 const [cases, services] = await Promise.all([
-  sanityClient.fetch(CASES_LIST_QUERY),
+  sanityClient.fetch(HOME_CASES_QUERY),
   sanityClient.fetch(SERVICES_LIST_QUERY),
 ]);
 ---
