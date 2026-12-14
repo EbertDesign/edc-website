@@ -2,7 +2,7 @@
    The fields were `.text-field` / `.drop-down-field` / `.wf-field-label` /
    `.submit-button` in Webflow; they are the framework's `Form/*` components
    now, so the design moves onto their class names. Underlined fields on a
-   transparent ground, a Syne label above each, and a pill submit. */
+   transparent ground, a Syne label above each, and a solid rectangular submit. */
 
 /* No `@layer` block here: `global.css` imports this file with
    `layer(utilities)`, and wrapping the rules again would nest a
@@ -92,14 +92,14 @@
   margin-bottom: 0;
 }
 
-/* The submit is the export's pill, not the site's arrow button. */
+/* The submit is a solid rectangle, not the site's arrow button. */
 .form_fields .button_wrap.submit {
   height: auto;
   margin-top: 5rem;
   padding: 1.4375rem 2rem 1.25rem;
   color: var(--ink);
   background-color: var(--ground-raised);
-  border-radius: var(--radius-round);
+  border-radius: 0;
   cursor: pointer;
   transition:
     background-color var(--hover-duration) var(--hover-ease),
