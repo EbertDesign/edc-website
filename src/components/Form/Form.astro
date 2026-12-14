@@ -1,18 +1,21 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import { slotContent } from "@/utils/slots.ts";
+import { TURNSTILE_SITE_KEY } from "@/consts.ts";
 
 interface Props extends HTMLAttributes<"form"> {
   /** Set to `false` to skip rendering this component and its children. */
   render?: boolean;
   /** What the form is called, which is what it submits under. */
   name?: string;
-  /** Where it posts. Left unset, it sends nothing and reports success. */
+  /** Where it posts. Left unset, it sends nothing and shows the error message. */
   action?: string;
-  /** Shown in place of the fields once it has sent. */
+  /** Shown beneath the fields once it has sent. The form stays up to be sent again. */
   successMessage?: string;
   /** Shown beneath the fields when it could not send. */
   errorMessage?: string;
+  /** Shown beneath the fields when the bot check has not passed yet. */
+  verifyMessage?: string;
 }
 
 const {
@@ -21,6 +24,7 @@ const {
   action,
   successMessage = "Thanks — we will be in touch.",
   errorMessage = "That did not send. Please try again.",
+  verifyMessage = "We could not verify you yet. Please wait a moment, complete any check shown, and try again.",
   method = "post",
   class: className,
   ...rest
@@ -35,6 +39,7 @@ const content = await slotContent(Astro.slots);
       class:list={["form_wrap", className]}
       data-state="idle"
       data-endpoint={action}
+      data-sitekey={TURNSTILE_SITE_KEY || undefined}
     >
       <form
         class="form_fields"
@@ -52,11 +57,41 @@ const content = await slotContent(Astro.slots);
       <p class="form_note form_note-failed text-style-main" role="alert">
         {errorMessage}
       </p>
+      <p class="form_note form_note-unverified text-style-main" role="alert">
+        {verifyMessage}
+      </p>
     </div>
   )
 }
 
 <script>
+  interface Turnstile {
+    render(
+      container: HTMLElement,
+      options: {
+        sitekey: string;
+        theme: "light" | "dark";
+        appearance: "interaction-only";
+      },
+    ): string;
+    getResponse(id: string): string | undefined;
+    reset(id: string): void;
+  }
+
+  // Fetched once, and only on a page that has a form to protect.
+  let loading: Promise<Turnstile> | undefined;
+  const loadTurnstile = () =>
+    (loading ??= new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = () =>
+        resolve((window as unknown as { turnstile: Turnstile }).turnstile);
+      script.onerror = reject;
+      document.head.append(script);
+    }));
+
   for (const form of document.querySelectorAll<HTMLElement>(".form_wrap")) {
     const fields = form.querySelector<HTMLFormElement>(".form_fields");
     if (!fields) continue;
@@ -65,29 +100,61 @@ const content = await slotContent(Astro.slots);
       'button:not([type]), button[type="submit"], input[type="submit"]',
     );
 
+    // Stays out of sight unless Cloudflare wants the visitor to do something.
+    // The widget adds its own hidden input, so the token posts with the fields.
+    const sitekey = form.dataset.sitekey;
+    let check:
+      { token: () => string | undefined; reset: () => void } | undefined;
+    if (sitekey) {
+      const holder = document.createElement("div");
+      if (submit) submit.before(holder);
+      else fields.append(holder);
+
+      loadTurnstile()
+        .then((turnstile) => {
+          const dark = getComputedStyle(form).colorScheme.includes("dark");
+          const id = turnstile.render(holder, {
+            sitekey,
+            theme: dark ? "dark" : "light",
+            appearance: "interaction-only",
+          });
+          check = {
+            token: () => turnstile.getResponse(id),
+            reset: () => turnstile.reset(id),
+          };
+        })
+        .catch(() => console.error("Turnstile did not load."));
+    }
+
     fields.addEventListener("submit", async (event) => {
       const endpoint = form.dataset.endpoint;
 
       if (!fields.checkValidity()) return;
 
       event.preventDefault();
+      if (sitekey && !check?.token()) {
+        form.dataset.state = "unverified";
+        return;
+      }
       form.dataset.state = "sending";
       if (submit) submit.disabled = true;
 
       try {
-        if (endpoint) {
-          const answer = await fetch(endpoint, {
-            method: fields.method || "post",
-            body: new FormData(fields),
-            headers: { Accept: "application/json" },
-          });
-          if (!answer.ok) throw new Error(String(answer.status));
-        }
+        if (!endpoint) throw new Error("This form has no action to post to.");
+        const answer = await fetch(endpoint, {
+          method: fields.method || "post",
+          body: new FormData(fields),
+          headers: { Accept: "application/json" },
+        });
+        if (!answer.ok) throw new Error(String(answer.status));
         form.dataset.state = "sent";
         fields.reset();
       } catch {
         form.dataset.state = "failed";
+      } finally {
         if (submit) submit.disabled = false;
+        // A token is good for one send, so the next one needs a fresh check.
+        check?.reset();
       }
     });
   }
@@ -117,16 +184,12 @@ const content = await slotContent(Astro.slots);
       border-radius: 0;
     }
 
-    .form_wrap[data-state="sent"] {
-      & .form_fields {
-        display: none;
-      }
-      & .form_note-sent {
-        display: block;
-      }
+    .form_wrap[data-state="sent"] .form_note-sent {
+      display: block;
     }
 
-    .form_wrap[data-state="failed"] .form_note-failed {
+    .form_wrap[data-state="failed"] .form_note-failed,
+    .form_wrap[data-state="unverified"] .form_note-unverified {
       display: block;
       color: var(--ink);
     }

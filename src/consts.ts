@@ -25,3 +25,11 @@ export const NOINDEX_ROUTES: string[] = [
 /** Alt text for the default share image, `/og-image.jpg`. */
 export const SITE_IMAGE_ALT =
   "Ebert Design Co. — We see the forest and tend to the trees.";
+
+/**
+ * Cloudflare Turnstile site key, which puts the bot check on every `Form`.
+ * Public by design: the secret key belongs in Basin, never in this repo.
+ * Left empty, forms render without the check. Set it before turning on
+ * "Require valid Turnstile response" in Basin, or Basin refuses every send.
+ */
+export const TURNSTILE_SITE_KEY: string = "0x4AAAAAAGvgrhLJXgZsy2nU";
