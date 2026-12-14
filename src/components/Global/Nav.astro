@@ -31,9 +31,14 @@ interface Props {
    * Only applies where the bar is transparent, at 62rem and up.
    */
   onPhoto?: boolean;
+  /**
+   * The bar sits over the homepage hero's ASCII art, so the links rest in
+   * full `--ink`. Only applies at 62rem and up, like `onPhoto`.
+   */
+  onArt?: boolean;
 }
 
-const { render = true, overlap = false, onPhoto = false } = Astro.props;
+const { render = true, overlap = false, onPhoto = false, onArt = false } = Astro.props;
 ---
 
 {
@@ -42,6 +47,7 @@ const { render = true, overlap = false, onPhoto = false } = Astro.props;
         "nav_wrap",
         overlap && "overlap",
         onPhoto && "on-photo",
+        onArt && "on-art",
       ]}>
       <div class="nav_inner">
         <a class="nav_logo" href="/" aria-label={SITE_NAME}>
@@ -277,12 +283,8 @@ const { render = true, overlap = false, onPhoto = false } = Astro.props;
     .nav_link {
       display: block;
       padding-block: var(--space-3);
-      /* Resting links sit below `--ink-muted` — it mixed 40% towards
-         `--black` — so the current one has somewhere to go. Decided
-         2026-11-30 knowing that on the black ground this is about 3.2:1,
-         under the 4.5:1 body-text minimum; on paper it is darker than
-         muted and passes. */
-      color: color-mix(in srgb, var(--ink-muted) 60%, var(--black));
+      /* Full ink in the collapsed menu; the wide bar rests dimmer, below. */
+      color: var(--ink);
       font-family: var(--font-grotesk);
       font-size: 1.125rem;
       text-decoration: none;
@@ -362,6 +364,12 @@ const { render = true, overlap = false, onPhoto = false } = Astro.props;
 
       .nav_link {
         padding: var(--space-6) var(--space-4);
+        /* Resting links sit below `--ink-muted` — it mixed 40% towards
+           `--black` — so the current one has somewhere to go. Decided
+           2026-11-30 knowing that on the black ground this is about 3.2:1,
+           under the 4.5:1 body-text minimum; on paper it is darker than
+           muted and passes. */
+        color: color-mix(in srgb, var(--ink-muted) 60%, var(--black));
       }
 
       /* The export zeroes the outer padding so the row ends flush. */
@@ -378,6 +386,12 @@ const { render = true, overlap = false, onPhoto = false } = Astro.props;
          the orange hover above in charge. */
       .nav_wrap.on-photo .nav_link:not([aria-current="page"], :hover) {
         color: var(--black);
+      }
+
+      /* Over the hero's ASCII art: full ink, to stand out from the moving
+         characters. */
+      .nav_wrap.on-art .nav_link:not([aria-current="page"], :hover) {
+        color: var(--ink);
       }
     }
   }

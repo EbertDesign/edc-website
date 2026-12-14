@@ -220,7 +220,11 @@ scale up unchanged. The brief's names are available as utilities too —
   [Accessibility](#accessibility), chosen knowingly the same day. Where the bar sits over a photograph
   (`Nav`'s `onPhoto`, used on About, 62rem and up) resting links are
   `--black` outright; contrast there depends on the photo
-  and is not guaranteed.
+  and is not guaranteed. On the homepage (`Nav`'s `onArt`, 62rem and up)
+  resting links are full `--ink`: 16.9:1 on the plain ground, less where the
+  hero animation's characters pass behind them. Clearing those characters was
+  tried and dropped; brightening was enough. Decided 2026-12-14. The collapsed menu below 62rem rests in
+  full `--ink` too, on every page, decided the same day.
 
 ## Flat everywhere
 
